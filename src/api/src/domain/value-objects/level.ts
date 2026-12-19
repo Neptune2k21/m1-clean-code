@@ -24,6 +24,10 @@ export class Level {
     return this.transitions().stepBack;
   }
 
+  reset(): Level {
+    return Level.LEVEL_1;
+  }
+
   private transitions() {
     if (this.code === 'STABILIZED') {
       throw new Error('Cannot transition from a stabilized level');
