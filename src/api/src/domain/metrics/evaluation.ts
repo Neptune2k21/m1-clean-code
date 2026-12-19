@@ -24,6 +24,6 @@ export function evaluate(
     threshold: threshold.value,
     comparison: metric.comparison.code,
     deviationRate,
-    conformity: 'CONFORM',
+    conformity: deviationRate > 0 ? 'MINOR_DEVIATION' : 'CONFORM',
   };
 }
