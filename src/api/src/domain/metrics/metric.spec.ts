@@ -14,4 +14,17 @@ describe('Metric', () => {
     expect(minimum.isConform(measure, threshold)).toBe(true);
     expect(maximum.isConform(measure, threshold)).toBe(false);
   });
+
+  it.each([
+    [minimum, 64, 80, 0.2],
+    [minimum, 80, 80, 0],
+    [minimum, 90, 80, 0],
+    [maximum, 0, 10, 0],
+    [maximum, 10, 10, 0],
+    [maximum, 12, 10, 0.2],
+    [maximum, 8.4, 7, 0.2],
+  ] as const)('%o deviation for %f against %f', (metric, value, limit, rate) => {
+    const actual = metric.deviationRate(new Measure(value), new Threshold(limit));
+    expect(actual).toBeCloseTo(rate, 12);
+  });
 });
