@@ -13,3 +13,11 @@ export class AtLeast implements Comparison {
     return measure.value >= threshold.value;
   }
 }
+
+export class AtMost implements Comparison {
+  readonly code = 'AT_MOST';
+
+  accepts(measure: Measure, threshold: Threshold): boolean {
+    return measure.value <= threshold.value;
+  }
+}
