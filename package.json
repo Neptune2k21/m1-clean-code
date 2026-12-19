@@ -1,0 +1,23 @@
+{
+  "name": "m1-clean-code",
+  "private": true,
+  "packageManager": "pnpm@10.30.1",
+  "scripts": {
+    "start": "concurrently --kill-others --names api,web \"npm --prefix back start\" \"npm --prefix front start\"",
+    "build": "npm --prefix back run build && npm --prefix front run build",
+    "test": "npm --prefix back run test && npm --prefix front run test",
+    "test:cov": "npm --prefix back run test:cov && npm --prefix front run test:cov",
+    "test:e2e": "npm --prefix back run test:e2e",
+    "test:start": "node --test tests/start.test.mjs",
+    "lint": "npm --prefix back run lint && npm --prefix front run lint",
+    "format": "prettier --write back/src back/test front/src"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1",
+    "eslint": "^9.39.0",
+    "typescript-eslint": "^8.60.0",
+    "eslint-plugin-react-hooks": "^7.0.1",
+    "prettier": "^3.4.2",
+    "typescript": "^6.0.2"
+  }
+}
