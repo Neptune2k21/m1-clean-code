@@ -1,0 +1,19 @@
+{
+  "name": "m1-clean-code",
+  "private": true,
+  "packageManager": "pnpm@10.30.1",
+  "scripts": {
+    "start": "concurrently --kill-others --names api,web \"pnpm --filter ./src/api start\" \"pnpm --filter ./src/client start\"",
+    "build": "pnpm -r run build",
+    "test": "pnpm -r run test",
+    "test:cov": "pnpm -r run test:cov",
+    "test:e2e": "pnpm --filter ./src/api run test:e2e",
+    "test:start": "node --test tests/start.test.mjs",
+    "lint": "pnpm -r run lint",
+    "format": "prettier --write src/client/src"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1",
+    "prettier": "^3.4.2"
+  }
+}

@@ -47,3 +47,11 @@ check: lint test build
 
 clean:
 	rm -rf $(API_DIR)/dist $(API_DIR)/coverage
+
+.PHONY: client client-test client-build client-lint
+
+client:
+	pnpm --filter ./src/client start
+
+client-test client-build client-lint:
+	pnpm --filter ./src/client run $(patsubst client-%,%,$@)
