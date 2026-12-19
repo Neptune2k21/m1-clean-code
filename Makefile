@@ -1,49 +1,30 @@
-API_DIR := src/api
-PNPM    := pnpm --dir $(API_DIR)
+.PHONY: install dev start debug build start-prod test test-watch test-cov test-e2e lint format check clean
 
-
-
-.PHONY: install dev start debug build start-prod \
-        test test-watch test-cov test-e2e lint format check clean
-
-# les commandes sont des raccourcis pour moi car je suis sur linux lancer les npm si ça marche pas
 install:
-	$(PNPM) install
+	pnpm install
+
+start build test lint format:
+	npm run $@
 
 dev:
-	$(PNPM) run start:dev
-
-start: 
-	$(PNPM) run start
+	npm --prefix back run start:dev
 
 debug:
-	$(PNPM) run start:debug
+	npm --prefix back run start:debug
 
-build:
-	$(PNPM) run build
+start-prod: build
+	npm --prefix back run start:prod
 
-start-prod: build 
-	$(PNPM) run start:prod
-
-test: 
-	$(PNPM) run test
-
-test-watch: 
-	$(PNPM) run test:watch
+test-watch:
+	npm --prefix back run test:watch
 
 test-cov:
-	$(PNPM) run test:cov
+	npm run test:cov
 
 test-e2e:
-	$(PNPM) run test:e2e
-
-lint:
-	$(PNPM) run lint
-
-format:
-	$(PNPM) run format
+	npm run test:e2e
 
 check: lint test build
 
 clean:
-	rm -rf $(API_DIR)/dist $(API_DIR)/coverage
+	rm -rf back/dist back/coverage front/dist front/coverage

@@ -27,3 +27,7 @@ lerna-debug.log*
 
 # Claude Code agent skills
 **/.claude/skills
+
+# Vite
+.vite/
+*.local
