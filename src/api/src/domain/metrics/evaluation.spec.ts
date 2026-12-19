@@ -30,6 +30,8 @@ describe('evaluate', () => {
   it.each([
     [complexity, 10, 12, 0.2, 'MINOR_DEVIATION'],
     [complexity, 10, 13, 0.3, 'MAJOR_DEVIATION'],
+    [complexity, 7, 8.4, 0.2, 'MINOR_DEVIATION'],
+    [complexity, 7, 8.4000001, 0.20000001428571426, 'MAJOR_DEVIATION'],
     [coverage, 80, 63, 0.2125, 'MAJOR_DEVIATION'],
     [coverage, 80, 72, 0.1, 'MINOR_DEVIATION'],
     [coverage, 80, 64, 0.2, 'MINOR_DEVIATION'],
