@@ -35,7 +35,8 @@ function classify(deviationRate: number): Conformity {
     return 'CONFORM';
   }
 
-  return deviationRate <= MINOR_DEVIATION_LIMIT
+  // A measure of 8.4 against 7 yields 0.20000000000000004.
+  return deviationRate <= MINOR_DEVIATION_LIMIT + Number.EPSILON
     ? 'MINOR_DEVIATION'
     : 'MAJOR_DEVIATION';
 }
