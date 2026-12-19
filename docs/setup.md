@@ -4,11 +4,11 @@
 
 Utiliser Node.js 22.12 ou supérieur avec npm. Depuis la racine, exécuter `pnpm install --frozen-lockfile`. Si pnpm manque, utiliser `npx --yes pnpm@10.30.1 install --frozen-lockfile`. Sous PowerShell, utiliser `npm.cmd` et `npx.cmd` si les scripts PowerShell sont bloqués.
 
-Les deux applications partagent le fichier `pnpm-lock.yaml`. Pour ajouter une dépendance, utiliser par exemple `pnpm --filter ./front add <paquet>` et versionner le lockfile avec le manifeste.
+La racine et chaque application ont leur propre fichier `pnpm-lock.yaml`. Pour ajouter une dépendance, utiliser par exemple `pnpm --filter ./src/client add <paquet>` et versionner le lockfile avec le manifeste.
 
 ## Démarrage
 
-Lancer `npm run start` à la racine. Vite sert le client sur http://localhost:5173 et NestJS répond à `GET http://localhost:8080/` par `Api Clean Code`. Ctrl+C arrête les deux processus. Libérer le port 5173 si Vite signale un conflit. La variable `PORT` permet de changer le port de l’API.
+Lancer `npm run start` à la racine. Vite sert le client sur http://localhost:5173 et NestJS répond à `GET http://localhost:3000/` par `Api Clean Code`. Ctrl+C arrête les deux processus. Si 5173 est occupé, consulter le port choisi par Vite dans le terminal. La variable `PORT` permet de changer le port de l’API.
 
 Une fois les serveurs prêts avec les ports par défaut, lancer `npm run test:start` dans un second terminal pour vérifier les deux réponses HTTP.
 
@@ -16,14 +16,14 @@ Une fois les serveurs prêts avec les ports par défaut, lancer `npm run test:st
 
 | Commande à la racine | Effet |
 | --- | --- |
-| `npm test` | Tests Jest du back puis Vitest du front |
-| `npm run test:cov` | Rapports dans `back/coverage/` et `front/coverage/` |
+| `npm test` | Tests Vitest de chaque application |
+| `npm run test:cov` | Rapports dans `src/api/coverage/` et `src/client/coverage/` |
 | `npm run test:e2e` | Test HTTP de NestJS avec Supertest, sans serveur externe |
-| `npm run lint` | ESLint sur les deux applications |
-| `npm run format` | Formatage des sources et tests avec Prettier |
+| `npm run lint` | Oxlint sur l’API et ESLint sur le client |
+| `npm run format` | Formatage du client avec Prettier |
 | `npm run build` | Compilation des deux applications en TypeScript strict |
 
-Dans `back/` ou `front/`, les commandes de démarrage, de test et de couverture ciblent l’application courante. Jest utilise les modules ESM de Node pour NestJS. Le lancement peut afficher un avertissement expérimental.
+Dans `src/api/` ou `src/client/`, les commandes de démarrage, de test et de couverture ciblent l’application courante.
 
 ## TDD obligatoire
 
