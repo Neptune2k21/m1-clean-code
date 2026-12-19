@@ -1,30 +1,57 @@
-.PHONY: install dev start debug build start-prod test test-watch test-cov test-e2e lint format check clean
+API_DIR := src/api
+PNPM    := pnpm --dir $(API_DIR)
 
+
+
+.PHONY: install dev start debug build start-prod \
+        test test-watch test-cov test-e2e lint format check clean
+
+# les commandes sont des raccourcis pour moi car je suis sur linux lancer les npm si ça marche pas
 install:
-	pnpm install
-
-start build test lint format:
-	npm run $@
+	$(PNPM) install
 
 dev:
-	npm --prefix src/api run start:dev
+	$(PNPM) run start:dev
+
+start: 
+	$(PNPM) run start
 
 debug:
-	npm --prefix src/api run start:debug
+	$(PNPM) run start:debug
 
-start-prod: build
-	npm --prefix src/api run start:prod
+build:
+	$(PNPM) run build
 
-test-watch:
-	npm --prefix src/api run test:watch
+start-prod: build 
+	$(PNPM) run start:prod
+
+test: 
+	$(PNPM) run test
+
+test-watch: 
+	$(PNPM) run test:watch
 
 test-cov:
-	npm run test:cov
+	$(PNPM) run test:cov
 
 test-e2e:
-	npm run test:e2e
+	$(PNPM) run test:e2e
+
+lint:
+	$(PNPM) run lint
+
+format:
+	$(PNPM) run format
 
 check: lint test build
 
 clean:
-	rm -rf src/api/dist src/api/coverage src/client/dist src/client/coverage
+	rm -rf $(API_DIR)/dist $(API_DIR)/coverage
+
+.PHONY: client client-test client-build client-lint
+
+client:
+	pnpm --filter ./src/client start
+
+client-test client-build client-lint:
+	pnpm --filter ./src/client run $(patsubst client-%,%,$@)

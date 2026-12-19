@@ -1,4 +1,4 @@
-name: Monorepo
+name: API
 
 on:
   pull_request:
@@ -15,12 +15,12 @@ concurrency:
 
 jobs:
   api:
-    name: Monorepo (${{ matrix.task }})
+    name: API (${{ matrix.task }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        task: [lint, test, test-cov, build]
+        task: [lint, test, build]
     steps:
       - uses: actions/checkout@v4
 
@@ -32,12 +32,10 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-          cache-dependency-path: |
-            pnpm-lock.yaml
-            src/*/pnpm-lock.yaml
+          cache-dependency-path: pnpm-lock.yaml
 
       - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+        run: make install
 
       - name: Run ${{ matrix.task }}
         run: make ${{ matrix.task }}

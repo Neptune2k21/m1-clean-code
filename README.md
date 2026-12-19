@@ -1,14 +1,26 @@
 # M1 Clean Code
 
-Le workspace réunit l’API NestJS dans `src/api/` et le client React + Vite dans `src/client/`.
+Le dépôt réunit une API NestJS dans `src/api` et un client React + Vite dans `src/client`.
 
-Avec Node.js 22.12+ et pnpm 10.30.1, lancer à la racine du dépôt
+## Démarrage
+
+Avec Node.js 22.12+ et pnpm 10.30.1, exécuter depuis la racine du dépôt
 
 ```sh
 pnpm install --frozen-lockfile
-npm run start
+pnpm start
 ```
 
-Ouvrir [le client React](http://localhost:5173) ou [l’API](http://localhost:3000). Lancer `npm test` et `npm run test:cov` pour tester les deux applications.
+Ouvrir [le client React](http://localhost:5173) et [l’API](http://localhost:3000). Si le port 5173 est occupé, Vite affiche le port choisi dans le terminal. Ctrl+C arrête les deux serveurs.
 
-Consulter le [guide de développement](docs/setup.md) pour les commandes, les ports et le cycle TDD obligatoire.
+Pour démarrer une seule application, utiliser `pnpm --filter ./src/client start` ou `pnpm --filter ./src/api start`.
+
+## Vérifications
+
+| Commande | Effet |
+| --- | --- |
+| `pnpm test` | Tests unitaires Vitest des deux applications |
+| `pnpm test:cov` | Couverture des tests |
+| `pnpm lint` | Oxlint pour l’API et ESLint pour le client |
+| `pnpm build` | Compilation des deux applications |
+| `pnpm test:start` | Vérification HTTP dans un second terminal une fois les deux serveurs prêts sur leurs ports par défaut |
