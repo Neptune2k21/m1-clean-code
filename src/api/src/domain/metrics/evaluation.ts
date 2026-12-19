@@ -26,10 +26,16 @@ export function evaluate(
     threshold: threshold.value,
     comparison: metric.comparison.code,
     deviationRate,
-    conformity: deviationRate === 0
-      ? 'CONFORM'
-      : deviationRate <= MINOR_DEVIATION_LIMIT
-        ? 'MINOR_DEVIATION'
-        : 'MAJOR_DEVIATION',
+    conformity: classify(deviationRate),
   };
+}
+
+function classify(deviationRate: number): Conformity {
+  if (deviationRate === 0) {
+    return 'CONFORM';
+  }
+
+  return deviationRate <= MINOR_DEVIATION_LIMIT
+    ? 'MINOR_DEVIATION'
+    : 'MAJOR_DEVIATION';
 }
