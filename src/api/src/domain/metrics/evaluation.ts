@@ -2,6 +2,8 @@ import type { Measure } from '../value-objects/measure.js';
 import type { Threshold } from '../value-objects/threshold.js';
 import type { Metric } from './metric.js';
 
+const MINOR_DEVIATION_LIMIT = 0.2;
+
 export type Conformity = 'CONFORM' | 'MINOR_DEVIATION' | 'MAJOR_DEVIATION';
 
 export interface Evaluation {
@@ -24,6 +26,10 @@ export function evaluate(
     threshold: threshold.value,
     comparison: metric.comparison.code,
     deviationRate,
-    conformity: deviationRate > 0 ? 'MINOR_DEVIATION' : 'CONFORM',
+    conformity: deviationRate === 0
+      ? 'CONFORM'
+      : deviationRate <= MINOR_DEVIATION_LIMIT
+        ? 'MINOR_DEVIATION'
+        : 'MAJOR_DEVIATION',
   };
 }
