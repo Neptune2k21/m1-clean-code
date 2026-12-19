@@ -9,13 +9,13 @@ Push-Location $PSScriptRoot
 try {
     switch ($Command) {
         'install'    { pnpm.cmd install }
-        'dev'        { npm.cmd --prefix back run start:dev }
-        'debug'      { npm.cmd --prefix back run start:debug }
+        'dev'        { npm.cmd --prefix src/api run start:dev }
+        'debug'      { npm.cmd --prefix src/api run start:debug }
         'start-prod' {
             npm.cmd run build
-            if ($LASTEXITCODE -eq 0) { npm.cmd --prefix back run start:prod }
+            if ($LASTEXITCODE -eq 0) { npm.cmd --prefix src/api run start:prod }
         }
-        'test-watch' { npm.cmd --prefix back run test:watch }
+        'test-watch' { npm.cmd --prefix src/api run test:watch }
         'test-cov'   { npm.cmd run test:cov }
         'test-e2e'   { npm.cmd run test:e2e }
         'check' {
@@ -25,7 +25,7 @@ try {
             }
         }
         'clean' {
-            foreach ($dir in 'back/dist', 'back/coverage', 'front/dist', 'front/coverage') {
+            foreach ($dir in 'src/api/dist', 'src/api/coverage', 'src/client/dist', 'src/client/coverage') {
                 if (Test-Path -LiteralPath $dir) {
                     Remove-Item -LiteralPath $dir -Recurse -Force
                 }

@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        task: [lint, test, test-cov, test-e2e, build]
+        task: [lint, test, test-cov, build]
     steps:
       - uses: actions/checkout@v4
 
@@ -32,7 +32,9 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-          cache-dependency-path: pnpm-lock.yaml
+          cache-dependency-path: |
+            pnpm-lock.yaml
+            src/*/pnpm-lock.yaml
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile

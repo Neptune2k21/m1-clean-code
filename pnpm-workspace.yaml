@@ -1,3 +1,5 @@
 packages:
-  - back
-  - front
+  - src/api
+  - src/client
+
+sharedWorkspaceLockfile: false

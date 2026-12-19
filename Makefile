@@ -7,16 +7,16 @@ start build test lint format:
 	npm run $@
 
 dev:
-	npm --prefix back run start:dev
+	npm --prefix src/api run start:dev
 
 debug:
-	npm --prefix back run start:debug
+	npm --prefix src/api run start:debug
 
 start-prod: build
-	npm --prefix back run start:prod
+	npm --prefix src/api run start:prod
 
 test-watch:
-	npm --prefix back run test:watch
+	npm --prefix src/api run test:watch
 
 test-cov:
 	npm run test:cov
@@ -27,4 +27,4 @@ test-e2e:
 check: lint test build
 
 clean:
-	rm -rf back/dist back/coverage front/dist front/coverage
+	rm -rf src/api/dist src/api/coverage src/client/dist src/client/coverage

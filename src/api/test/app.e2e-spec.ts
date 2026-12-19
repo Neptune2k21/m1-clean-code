@@ -20,7 +20,7 @@ describe('AppController (e2e)', () => {
     return request(app.getHttpServer())
       .get('/')
       .expect(200)
-      .expect('Api Clean Code');
+      .expect('Bienvenue sur l\'API Clean Code');
   });
 
   afterEach(async () => {

@@ -15,7 +15,7 @@ export default [
     },
   },
   {
-    files: ['front/src/**/*.{ts,tsx}'],
+    files: ['src/client/src/**/*.{ts,tsx}'],
     plugins: { 'react-hooks': hooks },
     rules: hooks.configs.recommended.rules,
   },
