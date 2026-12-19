@@ -13,4 +13,12 @@ export class Metric {
   isConform(measure: Measure, threshold: Threshold): boolean {
     return this.comparison.accepts(measure, threshold);
   }
+
+  deviationRate(measure: Measure, threshold: Threshold): number {
+    if (this.isConform(measure, threshold)) {
+      return 0;
+    }
+
+    return Math.abs(measure.value - threshold.value) / threshold.value;
+  }
 }
