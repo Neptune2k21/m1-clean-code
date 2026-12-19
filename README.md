@@ -22,5 +22,6 @@ Pour démarrer une seule application, utiliser `pnpm --filter ./src/client start
 | `pnpm test` | Tests unitaires Vitest des deux applications |
 | `pnpm test:cov` | Couverture des tests |
 | `pnpm lint` | Oxlint pour l’API et ESLint pour le client |
+| `pnpm --filter ./src/api archi` | Règles de l’architecture hexagonale de l’API (dependency-cruiser, voir `src/api/.dependency-cruiser.mjs`) |
 | `pnpm build` | Compilation des deux applications |
 | `pnpm test:start` | Vérification HTTP dans un second terminal une fois les deux serveurs prêts sur leurs ports par défaut |
