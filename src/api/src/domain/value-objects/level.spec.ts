@@ -37,4 +37,15 @@ describe('Level', () => {
   ])('steps back from %o to %o', (source, target) => {
     expect(source.stepBack()).toBe(target);
   });
+
+  it.each([
+    Level.LEVEL_1,
+    Level.LEVEL_2,
+    Level.LEVEL_3,
+    Level.LEVEL_4,
+    Level.LEVEL_5,
+    Level.LEVEL_6,
+  ])('resets %o to level 1', (source) => {
+    expect(source.reset()).toBe(Level.LEVEL_1);
+  });
 });
