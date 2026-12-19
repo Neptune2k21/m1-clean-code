@@ -12,6 +12,10 @@ Lancer `npm run start` à la racine. Vite sert le client sur http://localhost:51
 
 Une fois les serveurs prêts avec les ports par défaut, lancer `npm run test:start` dans un second terminal pour vérifier les deux réponses HTTP.
 
+## URL de l’API côté client
+
+Copier `src/client/.env.example` dans `src/client/.env.local` et adapter `VITE_API_URL` si nécessaire. Relancer Vite après modification. Le code React peut lire cette valeur avec `import.meta.env.VITE_API_URL`. La page initiale ne fait encore aucun appel à l’API.
+
 ## Commandes
 
 | Commande à la racine | Effet |
