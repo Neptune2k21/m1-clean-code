@@ -26,4 +26,17 @@ describe('evaluate', () => {
       });
     },
   );
+
+  it.each([
+    [complexity, 10, 12, 0.2, 'MINOR_DEVIATION'],
+    [coverage, 80, 72, 0.1, 'MINOR_DEVIATION'],
+    [coverage, 80, 64, 0.2, 'MINOR_DEVIATION'],
+  ] as const)('classifies %o with threshold %f and measure %f',
+    (metric, limit, value, rate, conformity) => {
+      const result = evaluate(metric, new Threshold(limit), new Measure(value));
+
+      expect(result.deviationRate).toBeCloseTo(rate, 12);
+      expect(result.conformity).toBe(conformity);
+    },
+  );
 });
