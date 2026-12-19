@@ -7,6 +7,11 @@ export class InvalidLevelTransitionError extends Error {
 
 type ActiveLevelCode = `LEVEL_${1 | 2 | 3 | 4 | 5 | 6}`;
 
+/**
+ * Immutable review level in a finite-state machine.
+ * The transition table maps each active level to its next and previous levels.
+ * Reset returns any active level to LEVEL_1. STABILIZED rejects all transitions.
+ */
 export class Level {
   static readonly LEVEL_1 = new Level('LEVEL_1', 1);
   static readonly LEVEL_2 = new Level('LEVEL_2', 2);
