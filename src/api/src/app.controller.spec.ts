@@ -15,8 +15,8 @@ describe('AppController', () => {
   });
 
   describe('root', () => {
-    it('should return the API welcome message', () => {
-      expect(appController.getHello()).toBe("Bienvenue sur l'API Clean Code");
+    it('should return "Api Clean Code"', () => {
+      expect(appController.getHello()).toBe('Api Clean Code');
     });
   });
 });
