@@ -8,7 +8,7 @@ La racine et chaque application ont leur propre fichier `pnpm-lock.yaml`. Pour a
 
 ## Démarrage
 
-Lancer `npm run start` à la racine. Vite sert le client sur http://localhost:5173 et NestJS répond à `GET http://localhost:3000/` par `Api Clean Code`. Ctrl+C arrête les deux processus. Si 5173 est occupé, consulter le port choisi par Vite dans le terminal. La variable `PORT` permet de changer le port de l’API.
+Lancer `npm run start` à la racine. Vite sert le client sur http://localhost:5173 et NestJS répond à `GET http://localhost:3000/` par `Bienvenue sur l'API Clean Code`. Ctrl+C arrête les deux processus. Si 5173 est occupé, consulter le port choisi par Vite dans le terminal. La variable `PORT` permet de changer le port de l’API.
 
 Une fois les serveurs prêts avec les ports par défaut, lancer `npm run test:start` dans un second terminal pour vérifier les deux réponses HTTP.
 
