@@ -4,7 +4,7 @@ PNPM    := pnpm --dir $(API_DIR)
 
 
 .PHONY: install dev start debug build start-prod \
-        test test-watch test-cov test-e2e lint format check clean
+        test test-watch test-cov test-e2e lint archi format check clean
 
 # les commandes sont des raccourcis pour moi car je suis sur linux lancer les npm si ça marche pas
 install:
@@ -37,13 +37,16 @@ test-cov:
 test-e2e:
 	$(PNPM) run test:e2e
 
+archi:
+	$(PNPM) run archi
+
 lint:
 	$(PNPM) run lint
 
 format:
 	$(PNPM) run format
 
-check: lint test build
+check: lint archi test build
 
 clean:
 	rm -rf $(API_DIR)/dist $(API_DIR)/coverage

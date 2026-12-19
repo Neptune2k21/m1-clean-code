@@ -4,7 +4,7 @@
 param(
     [Parameter(Position = 0)]
     [ValidateSet('install', 'dev', 'start', 'debug', 'build', 'start-prod',
-                 'test', 'test-watch', 'test-cov', 'test-e2e', 'lint', 'format',
+                 'test', 'test-watch', 'test-cov', 'test-e2e', 'lint', 'archi', 'format',
                  'check', 'clean')]
     [string]$Command = 'install'
 )
@@ -30,8 +30,9 @@ switch ($Command) {
     'test-cov'   { Invoke-Pnpm 'run', 'test:cov' }
     'test-e2e'   { Invoke-Pnpm 'run', 'test:e2e' }
     'lint'       { Invoke-Pnpm 'run', 'lint' }
+    'archi'      { Invoke-Pnpm 'run', 'archi' }
     'format'     { Invoke-Pnpm 'run', 'format' }
-    'check'      { Invoke-Pnpm 'run', 'lint'; Invoke-Pnpm 'run', 'test'; Invoke-Pnpm 'run', 'build' }
+    'check'      { Invoke-Pnpm 'run', 'lint'; Invoke-Pnpm 'run', 'archi'; Invoke-Pnpm 'run', 'test'; Invoke-Pnpm 'run', 'build' }
     'clean'      {
         Remove-Item -Recurse -Force -ErrorAction SilentlyContinue `
             (Join-Path $ApiDir 'dist'), (Join-Path $ApiDir 'coverage')
