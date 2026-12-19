@@ -17,19 +17,27 @@ export class Level {
   }
 
   next(): Level {
+    return this.transitions().next;
+  }
+
+  stepBack(): Level {
+    return this.transitions().stepBack;
+  }
+
+  private transitions() {
     if (this.code === 'STABILIZED') {
-      throw new Error('Cannot advance a stabilized level');
+      throw new Error('Cannot transition from a stabilized level');
     }
 
-    return nextLevels[this.code];
+    return transitions[this.code];
   }
 }
 
-const nextLevels: Record<ActiveLevelCode, Level> = {
-  LEVEL_1: Level.LEVEL_2,
-  LEVEL_2: Level.LEVEL_3,
-  LEVEL_3: Level.LEVEL_4,
-  LEVEL_4: Level.LEVEL_5,
-  LEVEL_5: Level.LEVEL_6,
-  LEVEL_6: Level.STABILIZED,
+const transitions: Record<ActiveLevelCode, { next: Level; stepBack: Level }> = {
+  LEVEL_1: { next: Level.LEVEL_2, stepBack: Level.LEVEL_1 },
+  LEVEL_2: { next: Level.LEVEL_3, stepBack: Level.LEVEL_1 },
+  LEVEL_3: { next: Level.LEVEL_4, stepBack: Level.LEVEL_2 },
+  LEVEL_4: { next: Level.LEVEL_5, stepBack: Level.LEVEL_3 },
+  LEVEL_5: { next: Level.LEVEL_6, stepBack: Level.LEVEL_4 },
+  LEVEL_6: { next: Level.STABILIZED, stepBack: Level.LEVEL_5 },
 };
