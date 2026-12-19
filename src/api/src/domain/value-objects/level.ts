@@ -15,4 +15,21 @@ export class Level {
   ) {
     Object.freeze(this);
   }
+
+  next(): Level {
+    if (this.code === 'STABILIZED') {
+      throw new Error('Cannot advance a stabilized level');
+    }
+
+    return nextLevels[this.code];
+  }
 }
+
+const nextLevels: Record<ActiveLevelCode, Level> = {
+  LEVEL_1: Level.LEVEL_2,
+  LEVEL_2: Level.LEVEL_3,
+  LEVEL_3: Level.LEVEL_4,
+  LEVEL_4: Level.LEVEL_5,
+  LEVEL_5: Level.LEVEL_6,
+  LEVEL_6: Level.STABILIZED,
+};
