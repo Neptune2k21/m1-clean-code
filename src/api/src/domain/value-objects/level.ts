@@ -24,24 +24,23 @@ export class Level {
   }
 
   next(): Level {
-    return this.transitions().next;
+    return this.transition('next');
   }
 
   stepBack(): Level {
-    return this.transitions().stepBack;
+    return this.transition('stepBack');
   }
 
   reset(): Level {
-    this.transitions();
-    return Level.LEVEL_1;
+    return this.transition('reset');
   }
 
-  private transitions() {
+  private transition(action: 'next' | 'stepBack' | 'reset'): Level {
     if (this.code === 'STABILIZED') {
       throw new InvalidLevelTransitionError();
     }
 
-    return transitions[this.code];
+    return action === 'reset' ? Level.LEVEL_1 : transitions[this.code][action];
   }
 }
 
