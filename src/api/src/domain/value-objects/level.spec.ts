@@ -1,4 +1,4 @@
-import { Level } from './level.js';
+import { InvalidLevelTransitionError, Level } from './level.js';
 
 describe('Level', () => {
   it.each([
@@ -48,4 +48,11 @@ describe('Level', () => {
   ])('resets %o to level 1', (source) => {
     expect(source.reset()).toBe(Level.LEVEL_1);
   });
+
+  it.each(['next', 'stepBack', 'reset'] as const)(
+    'rejects %s from STABILIZED',
+    (operation) => {
+      expect(() => Level.STABILIZED[operation]()).toThrow(InvalidLevelTransitionError);
+    },
+  );
 });
