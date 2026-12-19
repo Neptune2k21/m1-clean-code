@@ -1,3 +1,4 @@
 import { createRoot } from 'react-dom/client';
+import { App } from './App';
 
-createRoot(document.getElementById('root')!).render(<main><h1>M1 Clean Code</h1></main>);
+createRoot(document.getElementById('root')!).render(<App />);
