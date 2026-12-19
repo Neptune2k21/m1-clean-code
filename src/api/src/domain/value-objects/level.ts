@@ -1,3 +1,10 @@
+export class InvalidLevelTransitionError extends Error {
+  constructor() {
+    super('Cannot transition from a stabilized level');
+    this.name = 'InvalidLevelTransitionError';
+  }
+}
+
 type ActiveLevelCode = `LEVEL_${1 | 2 | 3 | 4 | 5 | 6}`;
 
 export class Level {
@@ -25,12 +32,13 @@ export class Level {
   }
 
   reset(): Level {
+    this.transitions();
     return Level.LEVEL_1;
   }
 
   private transitions() {
     if (this.code === 'STABILIZED') {
-      throw new Error('Cannot transition from a stabilized level');
+      throw new InvalidLevelTransitionError();
     }
 
     return transitions[this.code];
