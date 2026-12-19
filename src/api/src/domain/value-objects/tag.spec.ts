@@ -1,8 +1,11 @@
 import { Tag, InvalidTagError } from './tag.js';
 
 describe('Tag', () => {
-  it.each(['api', '  Clean Code  '])('accepts %j', (input) => {
-    expect(new Tag(input).value).toBe(input === 'api' ? 'api' : 'Clean Code');
+  it.each([
+    ['api', 'api'],
+    ['  Clean Code  ', 'Clean Code'],
+  ])('normalizes %j to %j', (input, expected) => {
+    expect(new Tag(input).value).toBe(expected);
   });
 
   it.each(['', '   ', '\t\n'])('rejects %s', (input) => {

@@ -9,11 +9,12 @@ export class Tag {
   readonly value: string;
 
   constructor(value: string) {
-    if (typeof value !== 'string' || value.trim() === '') {
+    const normalized = typeof value === 'string' ? value.trim() : '';
+    if (normalized === '') {
       throw new InvalidTagError();
     }
 
-    this.value = value.trim();
+    this.value = normalized;
     Object.freeze(this);
   }
 }
