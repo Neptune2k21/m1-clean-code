@@ -52,7 +52,9 @@ describe('Level', () => {
   it.each(['next', 'stepBack', 'reset'] as const)(
     'rejects %s from STABILIZED',
     (operation) => {
-      expect(() => Level.STABILIZED[operation]()).toThrow(InvalidLevelTransitionError);
+      expect(() => Level.STABILIZED[operation]()).toThrow(
+        InvalidLevelTransitionError,
+      );
     },
   );
 });
