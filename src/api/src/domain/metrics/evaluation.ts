@@ -1,0 +1,29 @@
+import type { Measure } from '../value-objects/measure.js';
+import type { Threshold } from '../value-objects/threshold.js';
+import type { Metric } from './metric.js';
+
+export type Conformity = 'CONFORM' | 'MINOR_DEVIATION' | 'MAJOR_DEVIATION';
+
+export interface Evaluation {
+  readonly measuredValue: number;
+  readonly threshold: number;
+  readonly comparison: string;
+  readonly deviationRate: number;
+  readonly conformity: Conformity;
+}
+
+export function evaluate(
+  metric: Metric,
+  threshold: Threshold,
+  measure: Measure,
+): Evaluation {
+  const deviationRate = metric.deviationRate(measure, threshold);
+
+  return {
+    measuredValue: measure.value,
+    threshold: threshold.value,
+    comparison: metric.comparison.code,
+    deviationRate,
+    conformity: 'CONFORM',
+  };
+}
