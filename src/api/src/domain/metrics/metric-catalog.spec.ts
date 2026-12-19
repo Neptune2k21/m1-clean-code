@@ -12,13 +12,32 @@ describe('Metric catalog', () => {
 
   it.each([
     ['TEST_COVERAGE', 'Couverture de test', '%', 'AT_LEAST'],
-    ['CYCLOMATIC_COMPLEXITY', 'Complexité cyclomatique maximale', '—', 'AT_MOST'],
-    ['FUNCTION_LENGTH', 'Longueur maximale d’une fonction', 'lignes', 'AT_MOST'],
-    ['PARAMETER_COUNT', 'Nombre maximal de paramètres d’une fonction', '—', 'AT_MOST'],
+    [
+      'CYCLOMATIC_COMPLEXITY',
+      'Complexité cyclomatique maximale',
+      '—',
+      'AT_MOST',
+    ],
+    [
+      'FUNCTION_LENGTH',
+      'Longueur maximale d’une fonction',
+      'lignes',
+      'AT_MOST',
+    ],
+    [
+      'PARAMETER_COUNT',
+      'Nombre maximal de paramètres d’une fonction',
+      '—',
+      'AT_MOST',
+    ],
     ['DUPLICATION_RATE', 'Taux de duplication', '%', 'AT_MOST'],
   ])('defines %s', (code, label, unit, comparison) => {
     const metric = metricCatalog.find((entry) => entry.code === code);
-    expect(metric).toMatchObject({ label, unit, comparison: { code: comparison } });
+    expect(metric).toMatchObject({
+      label,
+      unit,
+      comparison: { code: comparison },
+    });
   });
 
   it('supports a new metric with only a catalog entry', () => {

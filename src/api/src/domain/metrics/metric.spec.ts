@@ -23,8 +23,14 @@ describe('Metric', () => {
     [maximum, 10, 10, 0],
     [maximum, 12, 10, 0.2],
     [maximum, 8.4, 7, 0.2],
-  ] as const)('%o deviation for %f against %f', (metric, value, limit, rate) => {
-    const actual = metric.deviationRate(new Measure(value), new Threshold(limit));
-    expect(actual).toBeCloseTo(rate, 12);
-  });
+  ] as const)(
+    '%o deviation for %f against %f',
+    (metric, value, limit, rate) => {
+      const actual = metric.deviationRate(
+        new Measure(value),
+        new Threshold(limit),
+      );
+      expect(actual).toBeCloseTo(rate, 12);
+    },
+  );
 });
