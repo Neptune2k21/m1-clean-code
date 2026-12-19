@@ -6,14 +6,20 @@ import { Metric } from './metric.js';
 
 describe('evaluate', () => {
   const coverage = new Metric('TEST_COVERAGE', 'Coverage', '%', new AtLeast());
-  const complexity = new Metric('CYCLOMATIC_COMPLEXITY', 'Complexity', '—', new AtMost());
+  const complexity = new Metric(
+    'CYCLOMATIC_COMPLEXITY',
+    'Complexity',
+    '—',
+    new AtMost(),
+  );
 
   it.each([
     [complexity, 10, 0, 'AT_MOST'],
     [complexity, 10, 10, 'AT_MOST'],
     [coverage, 80, 80, 'AT_LEAST'],
     [coverage, 80, 90, 'AT_LEAST'],
-  ] as const)('reports conformity for %o with threshold %i and measure %i',
+  ] as const)(
+    'reports conformity for %o with threshold %i and measure %i',
     (metric, limit, value, comparison) => {
       const result = evaluate(metric, new Threshold(limit), new Measure(value));
 
@@ -35,7 +41,8 @@ describe('evaluate', () => {
     [coverage, 80, 63, 0.2125, 'MAJOR_DEVIATION'],
     [coverage, 80, 72, 0.1, 'MINOR_DEVIATION'],
     [coverage, 80, 64, 0.2, 'MINOR_DEVIATION'],
-  ] as const)('classifies %o with threshold %f and measure %f',
+  ] as const)(
+    'classifies %o with threshold %f and measure %f',
     (metric, limit, value, rate, conformity) => {
       const result = evaluate(metric, new Threshold(limit), new Measure(value));
 
