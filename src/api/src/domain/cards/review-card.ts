@@ -48,7 +48,9 @@ export class ReviewCard {
   }
 
   applyReview(result: ReviewDecision): void {
-    this.#level = this.#level.next();
+    this.#level = result.evaluation.conformity === 'MINOR_DEVIATION'
+      ? this.#level.stepBack()
+      : this.#level.next();
     this.#lastReviewDate = result.sessionDate;
   }
 }
