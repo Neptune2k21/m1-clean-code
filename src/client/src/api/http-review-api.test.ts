@@ -26,3 +26,13 @@ it.each([
   expect(await new HttpReviewApi().getMetrics()).toEqual(metrics);
   expect(request).toHaveBeenCalledWith(expected, {method:'GET'});
 });
+
+it.each([
+  [undefined, ''],
+  [[], ''],
+  [['back', 'a & b'], '?tags=back&tags=a+%26+b'],
+] as const)('lists cards for tags %o', async (tags, suffix) => {
+  request.mockResolvedValue(Response.json([]));
+  expect(await api.getCards(tags)).toEqual([]);
+  expect(request).toHaveBeenCalledWith('https://example.test/api/cards' + suffix, {method:'GET'});
+});
