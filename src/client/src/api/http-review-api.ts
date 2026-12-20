@@ -1,4 +1,4 @@
-import type { ReviewApi } from './review-api';
+import { ReviewApiError, type ReviewApi } from './review-api';
 import type * as Api from './review-types';
 
 export class HttpReviewApi implements ReviewApi {
@@ -18,8 +18,22 @@ export class HttpReviewApi implements ReviewApi {
     return this.request<Api.Card[]>(query.size ? `/cards?${query}` : '/cards');
   }
 
-  private async request<T>(path: string): Promise<T> {
-    const response = await fetch(this.baseUrl + path, { method: 'GET' });
+  createCard(data: Api.CardUserData) {
+    return this.request<Api.Card>('/cards', 'POST', data);
+  }
+
+  private async request<T>(path: string, method: 'GET'|'POST'|'PATCH' = 'GET', data?: object): Promise<T> {
+    const response = await fetch(this.baseUrl + path, {
+      method,
+      ...(data !== undefined && {
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify(data),
+      }),
+    });
+    if (!response.ok) {
+      const error = await response.json();
+      throw new ReviewApiError(response.status, error.message);
+    }
     return response.json();
   }
 }
