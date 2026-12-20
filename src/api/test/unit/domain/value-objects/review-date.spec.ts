@@ -29,6 +29,16 @@ describe('ReviewDate', () => {
     expect(newYear.isBefore(new ReviewDate('2026-01-01'))).toBe(false);
   });
 
+  it.each([
+    ['2026-01-15', '2026-01-15', 0],
+    ['2026-01-15', '2026-01-02', 13],
+    ['2026-03-01', '2026-02-28', 1],
+    ['2026-01-01', '2025-12-31', 1],
+    ['2026-01-02', '2026-01-15', -13],
+  ])('counts the days from %s back to %s', (date, other, days) => {
+    expect(new ReviewDate(date).daysSince(new ReviewDate(other))).toBe(days);
+  });
+
   it('is equal to another date for the same day', () => {
     const date = new ReviewDate('2026-01-15');
 

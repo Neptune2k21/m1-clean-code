@@ -14,11 +14,9 @@ interface StartSession {
   readonly context: ReviewContext;
   readonly cards: readonly ReviewCard[];
   readonly policy: DueCardsPolicy;
-  /** The owner's latest session, used for the daily limit and carried-over cards. */
-  readonly previous?: ReviewSession;
+  readonly previous?: ReviewSession | null;
 }
 
-/** A session as it was stored, used to rebuild it with its reviews. */
 export interface StoredReviewSession {
   readonly ownerId: OwnerId;
   readonly date: ReviewDate;

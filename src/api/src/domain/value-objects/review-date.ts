@@ -44,6 +44,10 @@ export class ReviewDate {
     return this.#epochDay < other.#epochDay;
   }
 
+  daysSince(other: ReviewDate): number {
+    return this.#epochDay - other.#epochDay;
+  }
+
   equals(other: ReviewDate): boolean {
     return this.#epochDay === other.#epochDay;
   }
