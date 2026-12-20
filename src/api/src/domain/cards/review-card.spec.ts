@@ -97,4 +97,39 @@ describe('ReviewCard.applyReview', () => {
     expect(card.level).toBe(Level.LEVEL_1);
     expect(card.lastReviewDate).toBe('2026-01-15');
   });
+
+  it.each([
+    [2, 12, Level.LEVEL_4],
+    [2, 13, Level.LEVEL_4],
+    [5, 13, Level.STABILIZED],
+  ] as const)('advances after %i reviews when %i is waived', (count, value, target) => {
+    const card = afterConformingReviews(count);
+    const result = { ...decision(card, value), waived: true };
+    const original = { ...result.evaluation };
+
+    card.applyReview(result);
+
+    expect(card.level).toBe(target);
+    expect(card.lastReviewDate).toBe(result.sessionDate);
+    expect(result.evaluation).toEqual(original);
+  });
+
+  it('keeps a waiver local to the reviewed session', () => {
+    const tags = [new Tag('Backend')];
+    const card = ReviewCard.create({ ...properties, tags });
+    const preview = decision(card, 13);
+
+    expect(preview.evaluation.conformity).toBe('MAJOR_DEVIATION');
+    expect(card.level).toBe(Level.LEVEL_1);
+    expect(card.lastReviewDate).toBeNull();
+
+    card.applyReview({ ...preview, waived: true });
+    expect(card.level).toBe(Level.LEVEL_2);
+    expect(preview.evaluation.deviationRate).toBeCloseTo(0.3);
+
+    card.applyReview(decision(card, 12, '2026-01-17'));
+    expect(card.level).toBe(Level.LEVEL_1);
+    expect(card.lastReviewDate).toBe('2026-01-17');
+    expect(card).toMatchObject({ ...properties, tags });
+  });
 });
