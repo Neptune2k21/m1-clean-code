@@ -1,7 +1,8 @@
-import type { ReviewSessionRepository } from '../../../../src/application/ports/review-session-repository.js';
-import { ReviewSession } from '../../../../src/domain/sessions/review-session.js';
-import type { OwnerId } from '../../../../src/domain/value-objects/owner-id.js';
-import type { ReviewDate } from '../../../../src/domain/value-objects/review-date.js';
+import type { ReviewSessionRepository } from '../../application/ports/review-session-repository.js';
+import { ReviewSession } from '../../domain/sessions/review-session.js';
+import type { OwnerId } from '../../domain/value-objects/owner-id.js';
+import type { ReviewDate } from '../../domain/value-objects/review-date.js';
+
 
 export class InMemoryReviewSessionRepository implements ReviewSessionRepository {
   #sessions: ReviewSession[] = [];
