@@ -83,3 +83,13 @@ it.each([true,false,undefined])('records a review with forceConformity %s',async
   expect(request).toHaveBeenCalledWith('https://example.test/api/cards/a/review',
     expect.objectContaining({method:'PATCH',body:JSON.stringify(data)}));
 });
+
+it('reports a missing card even without a response body', async () => {
+  request.mockResolvedValue(new Response(null, {status:404}));
+  await expect(api.evaluateMeasure('a',{measuredValue:1})).rejects.toMatchObject({status:404,message:'HTTP 404'});
+});
+
+it('distinguishes a network failure from a server response', async () => {
+  request.mockRejectedValue(new TypeError('Failed to fetch'));
+  await expect(api.getCards()).rejects.toMatchObject({name:'ReviewApiError',status:null});
+});
