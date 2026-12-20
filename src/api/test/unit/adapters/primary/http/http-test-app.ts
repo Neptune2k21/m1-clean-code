@@ -1,10 +1,9 @@
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import { ApiExceptionFilter } from '../../../../../src/adapters/primary/http/api-exception.filter.js';
 import { CardReviewsController } from '../../../../../src/adapters/primary/http/card-reviews.controller.js';
 import { CardsController } from '../../../../../src/adapters/primary/http/cards.controller.js';
 import { MetricsController } from '../../../../../src/adapters/primary/http/metrics.controller.js';
-import { requestValidationPipe } from '../../../../../src/adapters/primary/http/request-validation-pipe.js';
+import { configureHttpApi } from '../../../../../src/adapters/primary/http/configure-http-api.js';
 import { ReviewSessionsController } from '../../../../../src/adapters/primary/http/review-sessions.controller.js';
 import { DefaultUserProvider } from '../../../../../src/adapters/secondary/default-user-provider.js';
 import { InMemoryCardRepository } from '../../../../../src/adapters/secondary/in-memory-card-repository.js';
@@ -65,8 +64,7 @@ export async function createHttpTestApp(): Promise<INestApplication> {
   }).compile();
 
   const app = moduleRef.createNestApplication();
-  app.useGlobalPipes(requestValidationPipe());
-  app.useGlobalFilters(new ApiExceptionFilter());
+  configureHttpApi(app);
   await app.init();
   return app;
 }
