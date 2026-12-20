@@ -2,47 +2,34 @@
 
 Issue #27
 
-## Utilisateur par défaut
+## Architecture actuelle
 
-Le câblage NestJS prévu dans l’issue #23 transmet le même `OwnerId` au fournisseur et aux fiches initiales.
+Les cas d’usage qui manipulent les fiches et les sessions reçoivent leur identité via `CurrentUserProvider`. L’adaptateur `DefaultUserProvider` retourne l’`OwnerId` fourni à sa construction. Le montage des tests HTTP utilise déjà cet adaptateur. Le câblage dans le module NestJS principal relève de l’issue #23.
 
 ```mermaid
 flowchart LR
-  Front["Front React"] -->|HTTP| API["Contrôleurs NestJS"]
-  API --> App["Cas d’usage des fiches et sessions"]
-  App --> Port["CurrentUserProvider"]
-  Default["DefaultUserProvider"] -. implémente .-> Port
-  Config["OwnerId injecté"] --> Default
-  Config --> Seed["seedCards"]
+  Tests["Montage des tests HTTP"] -->|injecte OwnerId| Default["DefaultUserProvider"]
+  Default -. implémente .-> Port["CurrentUserProvider"]
+  HTTP["Contrôleurs NestJS"] --> App["Cas d’usage des fiches et sessions"]
+  App -->|demande l’identité| Port
   App --> Domain["ReviewCard et ReviewSession · OwnerId"]
 ```
 
-## Future authentification JWT
+## Architecture hypothétique avec une authentification réelle
+
+Si l’application utilisait une authentification JWT, un guard NestJS vérifierait le jeton via le port `Authenticator`. Après validation, il placerait l’`OwnerId` dans le contexte de la requête. Un fournisseur d’identité par requête le transmettrait aux cas d’usage. Le contrôle de propriété resterait dans le cœur applicatif.
 
 ```mermaid
-sequenceDiagram
-  participant F as Front React
-  participant G as Guard NestJS
-  participant A as Port Authenticator · adaptateur JWT
-  participant C as Contrôleur
-  participant U as Cas d’usage
-  participant P as CurrentUserProvider · par requête
-  F->>G: Requête avec jeton
-  G->>A: Vérifie le jeton
-  alt Identité vérifiée
-    A-->>G: OwnerId
-    G->>G: Associe OwnerId à la requête
-    G->>C: Transmet la requête
-    C->>U: Exécute la demande
-    U->>P: currentOwnerId()
-    P-->>U: OwnerId de la requête
-    U->>U: Applique les règles de propriété
-    U-->>C: Résultat
-    C-->>F: Réponse HTTP
-  else Jeton refusé
-    A-->>G: null
-    G-->>F: 401
-  end
+flowchart LR
+  Front["Front React"] -->|requête avec jeton| Guard["Guard NestJS"]
+  Guard -->|vérifie le jeton| Auth["Port Authenticator"]
+  JWT["Adaptateur JWT"] -. implémente .-> Auth
+  Guard -->|jeton refusé| Reject["HTTP 401"]
+  Guard -->|identité vérifiée| Context["Contexte de la requête · OwnerId"]
+  Guard -->|requête autorisée| HTTP["Contrôleurs NestJS"]
+  HTTP --> App["Cas d’usage des fiches et sessions"]
+  App -->|demande l’identité| Port["CurrentUserProvider"]
+  RequestUser["Fournisseur par requête"] -. implémente .-> Port
+  RequestUser -->|lit OwnerId| Context
+  App --> Domain["ReviewCard et ReviewSession · OwnerId"]
 ```
-
-Le remplacement du fournisseur conserve les agrégats et leurs règles. `ListMetrics` utilise le catalogue commun et ne demande aucune identité.
