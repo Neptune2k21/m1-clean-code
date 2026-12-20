@@ -1,5 +1,7 @@
+import type { CardReviewOutcome } from '../../../application/sessions/record-card-review.js';
 import type { StartedReviewSession } from '../../../application/sessions/start-review-session.js';
 import type { ReviewCard } from '../../../domain/cards/review-card.js';
+import type { Evaluation } from '../../../domain/metrics/evaluation.js';
 import type { Metric } from '../../../domain/metrics/metric.js';
 
 export interface MetricResponse {
@@ -22,6 +24,21 @@ export interface CardResponse {
 export interface ReviewSessionResponse {
   readonly date: string;
   readonly cards: CardResponse[];
+}
+
+export interface EvaluationResponse {
+  readonly measuredValue: number;
+  readonly threshold: number;
+  readonly comparison: string;
+  readonly deviationRate: number;
+  readonly conformity: string;
+}
+
+export interface ReviewOutcomeResponse {
+  readonly card: CardResponse;
+  readonly evaluation: EvaluationResponse;
+  readonly previousLevel: string;
+  readonly waived: boolean;
 }
 
 export function toMetricResponse(metric: Metric): MetricResponse {
@@ -51,5 +68,28 @@ export function toReviewSessionResponse(
   return {
     date: session.date.value,
     cards: session.cards.map(toCardResponse),
+  };
+}
+
+export function toEvaluationResponse(
+  evaluation: Evaluation,
+): EvaluationResponse {
+  return {
+    measuredValue: evaluation.measuredValue,
+    threshold: evaluation.threshold,
+    comparison: evaluation.comparison,
+    deviationRate: evaluation.deviationRate,
+    conformity: evaluation.conformity,
+  };
+}
+
+export function toReviewOutcomeResponse(
+  outcome: CardReviewOutcome,
+): ReviewOutcomeResponse {
+  return {
+    card: toCardResponse(outcome.card),
+    evaluation: toEvaluationResponse(outcome.evaluation),
+    previousLevel: outcome.previousLevel.code,
+    waived: outcome.waived,
   };
 }
