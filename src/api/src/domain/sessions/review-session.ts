@@ -23,6 +23,20 @@ export class CardNotProposedError extends Error {}
 
 export class CardAlreadyReviewedError extends Error {}
 
+function selectCardIds({ownerId, context, cards, policy, previous}: StartSession): string[] {
+  const canCarryOver = previous && previous.ownerId === ownerId && previous.date < context.sessionDate;
+  const pending = new Set(canCarryOver ? previous.pendingCardIds : []);
+
+  return cards
+    .filter(card => card.ownerId === ownerId && card.level !== Level.STABILIZED)
+    .filter(card => pending.has(card.id) || policy.isDue(card, context))
+    .map(card => card.id);
+}
+
+/**
+ * Aggregate root for one owner's review session. A pending card maps to null;
+ * a completed review stores an immutable snapshot, never a live card.
+ */
 export class ReviewSession {
   readonly #reviews = new Map<string, ReviewResult | null>();
 
@@ -30,13 +44,10 @@ export class ReviewSession {
     Object.freeze(this);
   }
 
-  static start({ownerId, context, cards, policy, previous}: StartSession): ReviewSession {
-    const session = new ReviewSession(ownerId, context.sessionDate);
-    const pending = new Set(previous && previous.ownerId === ownerId && previous.date < context.sessionDate ? previous.pendingCardIds : []);
-    for (const card of cards) {
-      if (card.ownerId === ownerId && card.level !== Level.STABILIZED && (pending.has(card.id) || policy.isDue(card, context))) {
-        session.#reviews.set(card.id, null);
-      }
+  static start(input: StartSession): ReviewSession {
+    const session = new ReviewSession(input.ownerId, input.context.sessionDate);
+    for (const id of selectCardIds(input)) {
+      session.#reviews.set(id, null);
     }
     return session;
   }
