@@ -89,4 +89,12 @@ describe('ReviewCard.applyReview', () => {
     expect(card.level).toBe(target);
     expect(card.lastReviewDate).toBe('2026-01-15');
   });
+
+  it.each([0, 1, 4, 5])('resets for a major deviation after %i advances', (count) => {
+    const card = afterConformingReviews(count);
+    card.applyReview(decision(card, 13));
+
+    expect(card.level).toBe(Level.LEVEL_1);
+    expect(card.lastReviewDate).toBe('2026-01-15');
+  });
 });
