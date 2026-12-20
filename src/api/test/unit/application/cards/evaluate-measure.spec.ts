@@ -1,4 +1,5 @@
 import { vi } from 'vitest';
+import { InMemoryCardRepository } from '../../../../src/adapters/secondary/in-memory-card-repository.js';
 import {
   CardNotFoundError,
   EvaluateMeasure,
@@ -12,7 +13,6 @@ import { OwnerId } from '../../../../src/domain/value-objects/owner-id.js';
 import { ReviewDate } from '../../../../src/domain/value-objects/review-date.js';
 import { Threshold } from '../../../../src/domain/value-objects/threshold.js';
 import { FixedUserProvider } from '../fakes/fixed-user-provider.js';
-import { InMemoryCardRepository } from '../fakes/in-memory-card-repository.js';
 
 function reviewedCard(owner = 'alice') {
   return ReviewCard.restore({
