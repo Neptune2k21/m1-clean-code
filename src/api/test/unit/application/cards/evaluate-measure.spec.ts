@@ -1,9 +1,7 @@
 import { vi } from 'vitest';
 import { InMemoryCardRepository } from '../../../../src/adapters/secondary/in-memory-card-repository.js';
-import {
-  CardNotFoundError,
-  EvaluateMeasure,
-} from '../../../../src/application/cards/evaluate-measure.js';
+import { CardNotFoundError } from '../../../../src/application/cards/card-not-found-error.js';
+import { EvaluateMeasure } from '../../../../src/application/cards/evaluate-measure.js';
 import { ReviewCard } from '../../../../src/domain/cards/review-card.js';
 import { metricCatalog } from '../../../../src/domain/metrics/metric-catalog.js';
 import { CardId } from '../../../../src/domain/value-objects/card-id.js';
