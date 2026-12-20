@@ -5,10 +5,13 @@ const COMPARISON_SYMBOLS: Record<Comparison, string> = {
   AT_MOST: '≤',
 };
 
-const NO_UNIT = '—';
+export const NO_UNIT = '—';
 
 /** Describes the expected value of a metric, e.g. « ≥ 80 % » or « ≤ 10 ». */
-export function thresholdLabel(threshold: number, metric: Metric): string {
-  const unit = metric.unit === NO_UNIT ? '' : ` ${metric.unit}`;
-  return `${COMPARISON_SYMBOLS[metric.comparison]} ${threshold}${unit}`;
+export function thresholdLabel(
+  threshold: number,
+  { comparison, unit }: Pick<Metric, 'comparison' | 'unit'>,
+): string {
+  const unitSuffix = unit === NO_UNIT ? '' : ` ${unit}`;
+  return `${COMPARISON_SYMBOLS[comparison]} ${threshold}${unitSuffix}`;
 }
