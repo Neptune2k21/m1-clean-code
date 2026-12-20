@@ -65,3 +65,21 @@ it('reports a duplicate session',async()=>{
   request.mockResolvedValue(Response.json({message:'Session exists'},{status:409}));
   await expect(api.startReviewSession()).rejects.toMatchObject({status:409,message:'Session exists'});
 });
+
+const evaluation = { measuredValue: 0, threshold: 80, comparison:'AT_LEAST', deviationRate:1, conformity:'MAJOR_DEVIATION' };
+
+it('previews a zero measure without recording a review',async()=>{
+  request.mockResolvedValue(Response.json(evaluation));
+  expect(await api.evaluateMeasure('a',{measuredValue:0})).toEqual(evaluation);
+  expect(request).toHaveBeenCalledWith('https://example.test/api/cards/a/evaluation',
+    expect.objectContaining({method:'POST',body:'{"measuredValue":0}'}));
+});
+
+it.each([true,false,undefined])('records a review with forceConformity %s',async forceConformity=>{
+  const data = { measuredValue:0, forceConformity };
+  const outcome = {evaluation,previousLevel:'LEVEL_1',waived:forceConformity ?? false,card:{...draft,id:'a',level:forceConformity?'LEVEL_2':'LEVEL_1'}};
+  request.mockResolvedValue(Response.json(outcome));
+  expect(await api.reviewCard('a',data)).toEqual(outcome);
+  expect(request).toHaveBeenCalledWith('https://example.test/api/cards/a/review',
+    expect.objectContaining({method:'PATCH',body:JSON.stringify(data)}));
+});
