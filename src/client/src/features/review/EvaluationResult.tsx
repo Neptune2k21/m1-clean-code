@@ -18,7 +18,10 @@ export function EvaluationResult({
   });
 
   return (
-    <dl aria-label="Résultat de l’évaluation">
+    <dl
+      aria-label="Résultat de l’évaluation"
+      data-conformity={evaluation.conformity}
+    >
       <dt>Mesure</dt>
       <dd>{evaluation.measuredValue}</dd>
       <dt>Attendu</dt>
