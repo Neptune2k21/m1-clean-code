@@ -58,7 +58,10 @@ export class ReviewCard {
   }
 
   applyReview(result: ReviewDecision): void {
-    this.#level = transitions[result.evaluation.conformity](this.#level);
+    const decision = result.waived ? 'CONFORM' : result.evaluation.conformity;
+    const nextLevel = transitions[decision](this.#level);
+
+    this.#level = nextLevel;
     this.#lastReviewDate = result.sessionDate;
   }
 }
