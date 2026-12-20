@@ -1,4 +1,7 @@
-import { Tag, InvalidTagError } from './tag.js';
+import {
+  Tag,
+  InvalidTagError,
+} from '../../../../src/domain/value-objects/tag.js';
 
 describe('Tag', () => {
   it.each([

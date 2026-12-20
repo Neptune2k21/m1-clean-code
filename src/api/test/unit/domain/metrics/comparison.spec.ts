@@ -1,6 +1,6 @@
-import { Measure } from '../value-objects/measure.js';
-import { Threshold } from '../value-objects/threshold.js';
-import { AtLeast, AtMost } from './comparison.js';
+import { Measure } from '../../../../src/domain/value-objects/measure.js';
+import { Threshold } from '../../../../src/domain/value-objects/threshold.js';
+import { AtLeast, AtMost } from '../../../../src/domain/metrics/comparison.js';
 
 describe('Comparison', () => {
   const threshold = new Threshold(10);

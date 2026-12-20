@@ -1,4 +1,7 @@
-import { Measure, InvalidMeasureError } from './measure.js';
+import {
+  Measure,
+  InvalidMeasureError,
+} from '../../../../src/domain/value-objects/measure.js';
 
 describe('Measure', () => {
   it.each([0, 8.4, 10])('accepts %j', (input) => {

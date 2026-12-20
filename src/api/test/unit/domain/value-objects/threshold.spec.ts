@@ -1,4 +1,7 @@
-import { Threshold, InvalidThresholdError } from './threshold.js';
+import {
+  Threshold,
+  InvalidThresholdError,
+} from '../../../../src/domain/value-objects/threshold.js';
 
 describe('Threshold', () => {
   it.each([0.01, 7, 10])('accepts %j', (input) => {

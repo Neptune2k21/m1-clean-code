@@ -1,4 +1,7 @@
-import { ModulePath, InvalidModulePathError } from './module-path.js';
+import {
+  ModulePath,
+  InvalidModulePathError,
+} from '../../../../src/domain/value-objects/module-path.js';
 
 describe('ModulePath', () => {
   it.each(['src/MyModule', 'api'])('accepts %j', (input) => {

@@ -7,6 +7,7 @@ export default defineConfig({
   test: {
     globals: true,
     root: './',
-    include: ['**/*.spec.ts'],
+    // Unit tests live in test/unit and mirror the layout of src.
+    include: ['test/**/*.spec.ts'],
   },
 });
