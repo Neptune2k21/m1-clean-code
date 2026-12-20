@@ -22,6 +22,10 @@ export class HttpReviewApi implements ReviewApi {
     return this.request<Api.Card>('/cards', 'POST', data);
   }
 
+  startReviewSession(date?: string) {
+    return this.request<Api.ReviewSession>('/review-sessions','POST',date === undefined ? undefined : { date });
+  }
+
   private async request<T>(path: string, method: 'GET'|'POST'|'PATCH' = 'GET', data?: object): Promise<T> {
     const response = await fetch(this.baseUrl + path, {
       method,
