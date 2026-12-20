@@ -8,6 +8,13 @@ export interface EvaluateMeasureQuery {
   readonly measuredValue: number;
 }
 
+export class CardNotFoundError extends Error {
+  constructor() {
+    super('Card not found.');
+    this.name = 'CardNotFoundError';
+  }
+}
+
 export class EvaluateMeasure {
   constructor(private readonly cards: Pick<CardRepository, 'findById'>) {}
 
@@ -17,7 +24,7 @@ export class EvaluateMeasure {
   }: EvaluateMeasureQuery): Promise<Evaluation> {
     const card = await this.cards.findById(cardId);
     if (!card) {
-      throw new Error('Card not found.');
+      throw new CardNotFoundError();
     }
     return card.evaluate(new Measure(measuredValue));
   }
