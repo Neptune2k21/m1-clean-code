@@ -1,4 +1,10 @@
-import { IsArray, IsNumber, IsOptional, IsString } from 'class-validator';
+import {
+  IsArray,
+  IsBoolean,
+  IsNumber,
+  IsOptional,
+  IsString,
+} from 'class-validator';
 
 export class CreateCardDto {
   @IsString()
@@ -20,4 +26,15 @@ export class StartReviewSessionDto {
   @IsOptional()
   @IsString()
   readonly date?: string | null;
+}
+
+export class MeasureRequestDto {
+  @IsNumber({ allowNaN: false, allowInfinity: false })
+  readonly measuredValue: number;
+}
+
+export class ReviewRequestDto extends MeasureRequestDto {
+  @IsOptional()
+  @IsBoolean()
+  readonly forceConformity?: boolean | null;
 }
