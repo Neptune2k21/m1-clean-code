@@ -9,7 +9,7 @@ export interface EvaluateMeasureQuery {
 }
 
 export class EvaluateMeasure {
-  constructor(private readonly cards: CardRepository) {}
+  constructor(private readonly cards: Pick<CardRepository, 'findById'>) {}
 
   async execute({
     cardId,
