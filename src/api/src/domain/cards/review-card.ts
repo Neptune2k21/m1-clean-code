@@ -1,3 +1,4 @@
+import type { Evaluation } from '../metrics/evaluation.js';
 import type { Metric } from '../metrics/metric.js';
 import { Level } from '../value-objects/level.js';
 import type { ModulePath } from '../value-objects/module-path.js';
@@ -11,6 +12,12 @@ interface NewReviewCard {
   readonly metric: Metric;
   readonly threshold: Threshold;
   readonly tags?: readonly Tag[];
+}
+
+export interface ReviewDecision {
+  readonly evaluation: Evaluation;
+  readonly sessionDate: string;
+  readonly waived: boolean;
 }
 
 export class ReviewCard {
@@ -38,5 +45,10 @@ export class ReviewCard {
 
   get lastReviewDate(): string | null {
     return this.#lastReviewDate;
+  }
+
+  applyReview(result: ReviewDecision): void {
+    this.#level = this.#level.next();
+    this.#lastReviewDate = result.sessionDate;
   }
 }
