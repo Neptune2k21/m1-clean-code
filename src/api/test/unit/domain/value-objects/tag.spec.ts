@@ -20,4 +20,12 @@ describe('Tag', () => {
     expect(Reflect.set(object, 'value', null)).toBe(false);
     expect(object.value).toBe('api');
   });
+
+  it('is equal to a tag with the same trimmed value', () => {
+    expect(new Tag(' back ').equals(new Tag('back'))).toBe(true);
+  });
+
+  it.each(['Back', 'front'])('differs from %j', (other) => {
+    expect(new Tag('back').equals(new Tag(other))).toBe(false);
+  });
 });
