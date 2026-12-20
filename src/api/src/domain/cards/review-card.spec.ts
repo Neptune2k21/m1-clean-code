@@ -53,6 +53,14 @@ function decision(card: ReviewCard, value: number, sessionDate = '2026-01-15') {
   };
 }
 
+function afterConformingReviews(count: number) {
+  const card = ReviewCard.create(properties);
+  for (let day = 1; day <= count; day++) {
+    card.applyReview(decision(card, 10, `2026-01-0${day}`));
+  }
+  return card;
+}
+
 describe('ReviewCard.applyReview', () => {
   it('advances on each conforming review and records the session date', () => {
     const card = ReviewCard.create(properties);
@@ -67,5 +75,18 @@ describe('ReviewCard.applyReview', () => {
       expect(card.level).toBe(target);
       expect(card.lastReviewDate).toBe(sessionDate);
     });
+  });
+
+  it.each([
+    [0, Level.LEVEL_1],
+    [1, Level.LEVEL_1],
+    [2, Level.LEVEL_2],
+    [5, Level.LEVEL_5],
+  ] as const)('steps back for a minor deviation after %i advances', (count, target) => {
+    const card = afterConformingReviews(count);
+    card.applyReview(decision(card, 12));
+
+    expect(card.level).toBe(target);
+    expect(card.lastReviewDate).toBe('2026-01-15');
   });
 });
