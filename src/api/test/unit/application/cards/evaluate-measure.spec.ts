@@ -1,4 +1,5 @@
 import { vi } from 'vitest';
+import { DefaultUserProvider } from '../../../../src/adapters/secondary/default-user-provider.js';
 import { InMemoryCardRepository } from '../../../../src/adapters/secondary/in-memory-card-repository.js';
 import { CardNotFoundError } from '../../../../src/application/cards/card-not-found-error.js';
 import { EvaluateMeasure } from '../../../../src/application/cards/evaluate-measure.js';
@@ -10,7 +11,6 @@ import { ModulePath } from '../../../../src/domain/value-objects/module-path.js'
 import { OwnerId } from '../../../../src/domain/value-objects/owner-id.js';
 import { ReviewDate } from '../../../../src/domain/value-objects/review-date.js';
 import { Threshold } from '../../../../src/domain/value-objects/threshold.js';
-import { FixedUserProvider } from '../fakes/fixed-user-provider.js';
 
 function reviewedCard(owner = 'alice') {
   return ReviewCard.restore({
@@ -29,7 +29,7 @@ function setup() {
   const save = vi.spyOn(cards, 'save');
   const useCase = new EvaluateMeasure(
     cards,
-    new FixedUserProvider(new OwnerId('alice')),
+    new DefaultUserProvider(new OwnerId('alice')),
   );
   return { cards, save, useCase };
 }

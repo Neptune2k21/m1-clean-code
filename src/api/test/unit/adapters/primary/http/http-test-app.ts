@@ -6,6 +6,7 @@ import { CardsController } from '../../../../../src/adapters/primary/http/cards.
 import { MetricsController } from '../../../../../src/adapters/primary/http/metrics.controller.js';
 import { requestValidationPipe } from '../../../../../src/adapters/primary/http/request-validation-pipe.js';
 import { ReviewSessionsController } from '../../../../../src/adapters/primary/http/review-sessions.controller.js';
+import { DefaultUserProvider } from '../../../../../src/adapters/secondary/default-user-provider.js';
 import { InMemoryCardRepository } from '../../../../../src/adapters/secondary/in-memory-card-repository.js';
 import { InMemoryReviewSessionRepository } from '../../../../../src/adapters/secondary/in-memory-review-session-repository.js';
 import { CreateCard } from '../../../../../src/application/cards/create-card.js';
@@ -18,7 +19,6 @@ import { metricCatalog } from '../../../../../src/domain/metrics/metric-catalog.
 import { CalendarDueCardsPolicy } from '../../../../../src/domain/policies/calendar-due-cards-policy.js';
 import { OwnerId } from '../../../../../src/domain/value-objects/owner-id.js';
 import { FixedClock } from '../../../application/fakes/fixed-clock.js';
-import { FixedUserProvider } from '../../../application/fakes/fixed-user-provider.js';
 import { SequentialIdGenerator } from '../../../application/fakes/sequential-id-generator.js';
 
 export const TODAY = '2026-01-10';
@@ -26,7 +26,7 @@ export const TODAY = '2026-01-10';
 export async function createHttpTestApp(): Promise<INestApplication> {
   const cards = new InMemoryCardRepository();
   const sessions = new InMemoryReviewSessionRepository();
-  const currentUser = new FixedUserProvider(new OwnerId('alice'));
+  const currentUser = new DefaultUserProvider(new OwnerId('alice'));
   const ids = new SequentialIdGenerator();
 
   const moduleRef = await Test.createTestingModule({
