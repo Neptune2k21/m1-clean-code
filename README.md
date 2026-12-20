@@ -15,6 +15,23 @@ Ouvrir [le client React](http://localhost:5173) et [l’API](http://localhost:30
 
 Pour démarrer une seule application, utiliser `pnpm --filter ./src/client start` ou `pnpm --filter ./src/api start`.
 
+## Configurer le client de revue
+
+Le client utilise `http://localhost:8080` par défaut. Pour cibler le serveur NestJS
+local actuel, définir `VITE_API_URL=http://localhost:3000` dans `src/client/.env.local`.
+Redémarrer Vite après un changement de configuration ou reconstruire le client pour la production.
+
+Pour simuler les six opérations sans attendre les routes NestJS, lancer Prism
+depuis le dossier contenant le fichier Swagger fourni avec le sujet.
+
+```sh
+npx @stoplight/prism-cli mock Swagger.yaml --port 4010
+```
+
+Définir alors `VITE_API_URL=http://127.0.0.1:4010` et relancer le client.
+Prism renvoie des exemples et ne conserve pas les fiches créées.
+Dans les composants React, utiliser `useReviewApi()` pour accéder au port injecté dans `main.tsx`.
+
 ## Vérifications
 
 | Commande | Effet |
