@@ -13,7 +13,7 @@ export class ReviewReminderTime {
   declare private readonly brand: 'ReviewReminderTime';
 
   constructor(readonly value: string) {
-    if (!LOCAL_TIME_FORMAT.test(value)) {
+    if (typeof value !== 'string' || !LOCAL_TIME_FORMAT.test(value)) {
       throw new InvalidReviewReminderTimeError();
     }
 
