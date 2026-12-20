@@ -62,3 +62,28 @@ describe('ReviewSession.start', () => {
     expect(session.proposedCardIds).toEqual(['early']);
   });
 });
+
+describe('ReviewSession.recordReview', () => {
+  it.each([
+    [10, false, Level.LEVEL_3, 'CONFORM', 0],
+    [12, false, Level.LEVEL_1, 'MINOR_DEVIATION', 0.2],
+    [13, false, Level.LEVEL_1, 'MAJOR_DEVIATION', 0.3],
+    [13, true, Level.LEVEL_3, 'MAJOR_DEVIATION', 0.3],
+  ] as const)('records measure %i with waiver %s', (value, waived, target, conformity, rate) => {
+    const card = makeCard('a', 1);
+    const session = start(2, [card, makeCard('b')]);
+    const result = session.recordReview({card, measure: new Measure(value), waived});
+
+    expect(result).toMatchObject({
+      cardId: 'a', previousLevel: Level.LEVEL_2, newLevel: target, waived,
+      evaluation: { measuredValue: value, conformity, deviationRate: rate },
+    });
+    expect(card.level).toBe(target);
+    expect(card.lastReviewDate).toBe(session.date);
+    expect(session.results).toEqual([result]);
+    expect(session.pendingCardIds).toEqual(['b']);
+    expect(session.proposedCardIds).toEqual(['a','b']);
+    expect(Object.isFrozen(result)).toBe(true);
+    expect(Object.isFrozen(result.evaluation)).toBe(true);
+  });
+});
