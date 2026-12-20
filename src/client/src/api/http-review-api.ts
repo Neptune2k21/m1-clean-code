@@ -1,0 +1,19 @@
+import type { ReviewApi } from './review-api';
+import type * as Api from './review-types';
+
+export class HttpReviewApi implements ReviewApi {
+  private readonly baseUrl: string;
+
+  constructor(url = import.meta.env.VITE_API_URL) {
+    this.baseUrl = (url?.trim() || 'http://localhost:8080').replace(/\/+$/, '');
+  }
+
+  getMetrics() {
+    return this.request<Api.Metric[]>('/metrics');
+  }
+
+  private async request<T>(path: string): Promise<T> {
+    const response = await fetch(this.baseUrl + path, { method: 'GET' });
+    return response.json();
+  }
+}
