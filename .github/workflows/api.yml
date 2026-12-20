@@ -20,7 +20,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        task: [lint, archi, test, build]
+        task: [lint, archi, test, test-e2e, build]
     steps:
       - uses: actions/checkout@v4
 
