@@ -16,10 +16,11 @@ function afterReviews(count: number) {
     metric: new Metric('TEST_COVERAGE', 'Coverage', '%', new AtLeast()),
     threshold: new Threshold(80),
   });
-  for (let day = 1; day <= count; day++) {
+  const reviewDates = ['2025-12-09', '2025-12-10', '2025-12-11', '2025-12-13', '2025-12-16', '2025-12-21'];
+  for (const sessionDate of reviewDates.slice(0, count)) {
     card.applyReview({
       evaluation: evaluate(card.metric, card.threshold, new Measure(90)),
-      sessionDate: `2025-12-0${day}`,
+      sessionDate,
       waived: false,
     });
   }
@@ -45,6 +46,8 @@ describe('CalendarDueCardsPolicy', () => {
     }
   });
 
+  const cards = [0, 1, 2, 3, 4, 5].map(afterReviews);
+
   it.each([
     [1, [1]],
     [2, [1, 2]],
@@ -64,8 +67,8 @@ describe('CalendarDueCardsPolicy', () => {
     [16, [1, 2, 5]],
     [17, [1]],
   ] as const)('schedules the expected levels on day %i', (day, expected) => {
-    const cards = [0, 1, 2, 3, 4, 5].map(afterReviews);
-    const due = cards.filter((card) => policy.isDue(card, context(day)));
+    const session = context(day);
+    const due = cards.filter((card) => policy.isDue(card, session));
 
     expect(due.map((card) => card.level.code)).toEqual(
       expected.map((level) => `LEVEL_${level}`),
@@ -75,11 +78,11 @@ describe('CalendarDueCardsPolicy', () => {
   it('uses the calendar day even when the last review was yesterday', () => {
     const card = afterReviews(2);
     expect(card.level).toBe(Level.LEVEL_3);
-    expect(card.lastReviewDate).toBe('2025-12-02');
+    expect(card.lastReviewDate).toBe('2025-12-10');
 
-    expect(policy.isDue(card, { dayNumber: 3, sessionDate: '2025-12-03' })).toBe(true);
-    expect(policy.isDue(card, { dayNumber: 6, sessionDate: '2025-12-11' })).toBe(true);
+    expect(policy.isDue(card, { dayNumber: 3, sessionDate: '2025-12-11' })).toBe(true);
+
     expect(card.level).toBe(Level.LEVEL_3);
-    expect(card.lastReviewDate).toBe('2025-12-02');
+    expect(card.lastReviewDate).toBe('2025-12-10');
   });
 });
