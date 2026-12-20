@@ -36,3 +36,19 @@ it.each([
   expect(await api.getCards(tags)).toEqual([]);
   expect(request).toHaveBeenCalledWith('https://example.test/api/cards' + suffix, {method:'GET'});
 });
+
+const draft = { module: 'src/order.ts', metric: 'TEST_COVERAGE', threshold: 80 } as const;
+
+it('posts card data and returns the created card', async () => {
+  const card = {...draft, id: 'a', level: 'LEVEL_1'};
+  request.mockResolvedValue(Response.json(card, {status:201}));
+  expect(await api.createCard(draft)).toEqual(card);
+  expect(request).toHaveBeenCalledWith('https://example.test/api/cards', {
+    method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(draft)
+  });
+});
+
+it('preserves the server validation message', async () => {
+  request.mockResolvedValue(Response.json({message:'Invalid threshold'}, {status:400}));
+  await expect(api.createCard({...draft, threshold:0})).rejects.toMatchObject({status:400, message:'Invalid threshold'});
+});
