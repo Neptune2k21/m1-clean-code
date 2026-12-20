@@ -1,4 +1,4 @@
-import type { Evaluation } from '../metrics/evaluation.js';
+import type { Conformity, Evaluation } from '../metrics/evaluation.js';
 import type { Metric } from '../metrics/metric.js';
 import { Level } from '../value-objects/level.js';
 import type { ModulePath } from '../value-objects/module-path.js';
@@ -20,6 +20,16 @@ export interface ReviewDecision {
   readonly waived: boolean;
 }
 
+const transitions: Record<Conformity, (level: Level) => Level> = {
+  CONFORM: (level) => level.next(),
+  MINOR_DEVIATION: (level) => level.stepBack(),
+  MAJOR_DEVIATION: (level) => level.reset(),
+};
+
+/**
+ * Aggregate root for a review card. Only an accepted review changes its
+ * level and date. Level enforces the transitions, including terminal states.
+ */
 export class ReviewCard {
   #level = Level.LEVEL_1;
   #lastReviewDate: string | null = null;
@@ -48,11 +58,7 @@ export class ReviewCard {
   }
 
   applyReview(result: ReviewDecision): void {
-    this.#level = result.evaluation.conformity === 'MAJOR_DEVIATION'
-      ? this.#level.reset()
-      : result.evaluation.conformity === 'MINOR_DEVIATION'
-      ? this.#level.stepBack()
-      : this.#level.next();
+    this.#level = transitions[result.evaluation.conformity](this.#level);
     this.#lastReviewDate = result.sessionDate;
   }
 }
