@@ -45,8 +45,22 @@ export class ReviewCard {
     Object.freeze(this);
   }
 
-  static create({ id, ownerId, module, metric, threshold, tags = [] }: NewReviewCard): ReviewCard {
-    return new ReviewCard(id, ownerId, module, metric, threshold, Object.freeze([...tags]));
+  static create({
+    id,
+    ownerId,
+    module,
+    metric,
+    threshold,
+    tags = [],
+  }: NewReviewCard): ReviewCard {
+    return new ReviewCard(
+      id,
+      ownerId,
+      module,
+      metric,
+      threshold,
+      Object.freeze([...tags]),
+    );
   }
 
   get level(): Level {

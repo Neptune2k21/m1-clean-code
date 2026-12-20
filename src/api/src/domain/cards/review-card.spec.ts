@@ -65,8 +65,12 @@ describe('ReviewCard.applyReview', () => {
   it('advances on each conforming review and records the session date', () => {
     const card = ReviewCard.create(properties);
     const targets = [
-      Level.LEVEL_2, Level.LEVEL_3, Level.LEVEL_4,
-      Level.LEVEL_5, Level.LEVEL_6, Level.STABILIZED,
+      Level.LEVEL_2,
+      Level.LEVEL_3,
+      Level.LEVEL_4,
+      Level.LEVEL_5,
+      Level.LEVEL_6,
+      Level.STABILIZED,
     ];
 
     targets.forEach((target, index) => {
@@ -82,37 +86,46 @@ describe('ReviewCard.applyReview', () => {
     [1, Level.LEVEL_1],
     [2, Level.LEVEL_2],
     [5, Level.LEVEL_5],
-  ] as const)('steps back for a minor deviation after %i advances', (count, target) => {
-    const card = afterConformingReviews(count);
-    card.applyReview(decision(card, 12));
+  ] as const)(
+    'steps back for a minor deviation after %i advances',
+    (count, target) => {
+      const card = afterConformingReviews(count);
+      card.applyReview(decision(card, 12));
 
-    expect(card.level).toBe(target);
-    expect(card.lastReviewDate).toBe('2026-01-15');
-  });
+      expect(card.level).toBe(target);
+      expect(card.lastReviewDate).toBe('2026-01-15');
+    },
+  );
 
-  it.each([0, 1, 4, 5])('resets for a major deviation after %i advances', (count) => {
-    const card = afterConformingReviews(count);
-    card.applyReview(decision(card, 13));
+  it.each([0, 1, 4, 5])(
+    'resets for a major deviation after %i advances',
+    (count) => {
+      const card = afterConformingReviews(count);
+      card.applyReview(decision(card, 13));
 
-    expect(card.level).toBe(Level.LEVEL_1);
-    expect(card.lastReviewDate).toBe('2026-01-15');
-  });
+      expect(card.level).toBe(Level.LEVEL_1);
+      expect(card.lastReviewDate).toBe('2026-01-15');
+    },
+  );
 
   it.each([
     [2, 12, Level.LEVEL_4],
     [2, 13, Level.LEVEL_4],
     [5, 13, Level.STABILIZED],
-  ] as const)('advances after %i reviews when %i is waived', (count, value, target) => {
-    const card = afterConformingReviews(count);
-    const result = { ...decision(card, value), waived: true };
-    const original = { ...result.evaluation };
+  ] as const)(
+    'advances after %i reviews when %i is waived',
+    (count, value, target) => {
+      const card = afterConformingReviews(count);
+      const result = { ...decision(card, value), waived: true };
+      const original = { ...result.evaluation };
 
-    card.applyReview(result);
+      card.applyReview(result);
 
-    expect(card.level).toBe(target);
-    expect(card.lastReviewDate).toBe(result.sessionDate);
-    expect(result.evaluation).toEqual(original);
-  });
+      expect(card.level).toBe(target);
+      expect(card.lastReviewDate).toBe(result.sessionDate);
+      expect(result.evaluation).toEqual(original);
+    },
+  );
 
   it('keeps a waiver local to the reviewed session', () => {
     const tags = [new Tag('Backend')];
@@ -140,13 +153,18 @@ describe('ReviewCard.applyReview', () => {
     [10, true],
     [12, true],
     [13, true],
-  ] as const)('rejects measure %i on a stabilized card (waived: %s)', (value, waived) => {
-    const card = afterConformingReviews(6);
-    const previousDate = card.lastReviewDate;
-    const result = { ...decision(card, value), waived };
+  ] as const)(
+    'rejects measure %i on a stabilized card (waived: %s)',
+    (value, waived) => {
+      const card = afterConformingReviews(6);
+      const previousDate = card.lastReviewDate;
+      const result = { ...decision(card, value), waived };
 
-    expect(() => card.applyReview(result)).toThrow(InvalidLevelTransitionError);
-    expect(card.level).toBe(Level.STABILIZED);
-    expect(card.lastReviewDate).toBe(previousDate);
-  });
+      expect(() => card.applyReview(result)).toThrow(
+        InvalidLevelTransitionError,
+      );
+      expect(card.level).toBe(Level.STABILIZED);
+      expect(card.lastReviewDate).toBe(previousDate);
+    },
+  );
 });
