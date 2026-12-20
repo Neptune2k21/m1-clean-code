@@ -32,10 +32,6 @@ Définir alors `VITE_API_URL=http://127.0.0.1:4010` et relancer le client.
 Prism renvoie des exemples et ne conserve pas les fiches créées.
 Dans les composants React, utiliser `useReviewApi()` pour accéder au port injecté dans `main.tsx`.
 
-## Architecture
-
-- [Rappels de revue](docs/architecture/review-reminders.md)
-
 ## Vérifications
 
 | Commande | Effet |
