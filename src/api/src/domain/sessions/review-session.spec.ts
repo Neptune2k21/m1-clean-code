@@ -53,6 +53,21 @@ describe('ReviewSession.start', () => {
     expect(session.pendingCardIds).toEqual(['daily', 'due']);
   });
 
+  it('isolates session state from changes to input and returned collections', () => {
+    const card = makeCard('a');
+    const cards = [card];
+    const session = start(1, cards);
+    cards.pop();
+    Reflect.deleteProperty(session.proposedCardIds, '0');
+    Reflect.deleteProperty(session.pendingCardIds, '0');
+    expect(session.proposedCardIds).toEqual(['a']);
+    expect(session.pendingCardIds).toEqual(['a']);
+
+    const result = session.recordReview({card, measure: new Measure(10), waived: false});
+    Reflect.deleteProperty(session.results, '0');
+    expect(session.results).toEqual([result]);
+  });
+
   it('uses the supplied policy and never schedules a stabilized card', () => {
     const session = ReviewSession.start({
       ownerId: 'alice', context: { dayNumber: 1, sessionDate: '2026-01-01' },
