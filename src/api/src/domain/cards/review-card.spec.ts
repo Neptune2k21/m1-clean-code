@@ -2,7 +2,7 @@ import { AtMost } from '../metrics/comparison.js';
 import { evaluate } from '../metrics/evaluation.js';
 import { Measure } from '../value-objects/measure.js';
 import { Metric } from '../metrics/metric.js';
-import { Level } from '../value-objects/level.js';
+import { InvalidLevelTransitionError, Level } from '../value-objects/level.js';
 import { ModulePath } from '../value-objects/module-path.js';
 import { Tag } from '../value-objects/tag.js';
 import { Threshold } from '../value-objects/threshold.js';
@@ -131,5 +131,22 @@ describe('ReviewCard.applyReview', () => {
     expect(card.level).toBe(Level.LEVEL_1);
     expect(card.lastReviewDate).toBe('2026-01-17');
     expect(card).toMatchObject({ ...properties, tags });
+  });
+
+  it.each([
+    [10, false],
+    [12, false],
+    [13, false],
+    [10, true],
+    [12, true],
+    [13, true],
+  ] as const)('rejects measure %i on a stabilized card (waived: %s)', (value, waived) => {
+    const card = afterConformingReviews(6);
+    const previousDate = card.lastReviewDate;
+    const result = { ...decision(card, value), waived };
+
+    expect(() => card.applyReview(result)).toThrow(InvalidLevelTransitionError);
+    expect(card.level).toBe(Level.STABILIZED);
+    expect(card.lastReviewDate).toBe(previousDate);
   });
 });
