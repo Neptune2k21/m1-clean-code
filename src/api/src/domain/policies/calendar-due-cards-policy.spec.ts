@@ -44,4 +44,16 @@ describe('CalendarDueCardsPolicy', () => {
       expect(policy.isDue(card, context(day))).toBe(false);
     }
   });
+
+  it.each([
+    [1, [1]],
+    [2, [1, 2]],
+  ] as const)('schedules the expected levels on day %i', (day, expected) => {
+    const cards = [afterReviews(0), afterReviews(1)];
+    const due = cards.filter((card) => policy.isDue(card, context(day)));
+
+    expect(due.map((card) => card.level.code)).toEqual(
+      expected.map((level) => `LEVEL_${level}`),
+    );
+  });
 });
