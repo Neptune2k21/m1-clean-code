@@ -10,6 +10,8 @@ interface StartSession {
   readonly previous?: ReviewSession;
 }
 
+import { Level } from '../value-objects/level.js';
+
 export class ReviewSession {
   readonly #reviews = new Map<string, ReviewResult | null>();
 
@@ -17,8 +19,14 @@ export class ReviewSession {
     Object.freeze(this);
   }
 
-  static start({ownerId, context}: StartSession): ReviewSession {
-    return new ReviewSession(ownerId, context.sessionDate);
+  static start({ownerId, context, cards, policy}: StartSession): ReviewSession {
+    const session = new ReviewSession(ownerId, context.sessionDate);
+    for (const card of cards) {
+      if (card.ownerId === ownerId && card.level !== Level.STABILIZED && policy.isDue(card, context)) {
+        session.#reviews.set(card.id, null);
+      }
+    }
+    return session;
   }
 
   get proposedCardIds(): readonly string[] {
