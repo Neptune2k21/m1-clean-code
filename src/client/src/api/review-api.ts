@@ -10,8 +10,8 @@ export interface ReviewApi {
 }
 
 export class ReviewApiError extends Error {
-  constructor(readonly status: number, message: string) {
-    super(message);
+  constructor(readonly status: number | null, message: string, options?: ErrorOptions) {
+    super(message, options);
     this.name = 'ReviewApiError';
   }
 }

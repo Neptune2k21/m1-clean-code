@@ -41,10 +41,12 @@ export class HttpReviewApi implements ReviewApi {
         headers: {'Content-Type':'application/json'},
         body: JSON.stringify(data),
       }),
+    }).catch((error: unknown) => {
+      throw new ReviewApiError(null, 'API inaccessible', {cause:error});
     });
     if (!response.ok) {
-      const error = await response.json();
-      throw new ReviewApiError(response.status, error.message);
+      const error = await response.json().catch(() => null);
+      throw new ReviewApiError(response.status, typeof error?.message === 'string' ? error.message : `HTTP ${response.status}`);
     }
     return response.json();
   }
