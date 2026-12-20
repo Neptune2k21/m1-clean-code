@@ -71,4 +71,15 @@ describe('CalendarDueCardsPolicy', () => {
       expected.map((level) => `LEVEL_${level}`),
     );
   });
+
+  it('uses the calendar day even when the last review was yesterday', () => {
+    const card = afterReviews(2);
+    expect(card.level).toBe(Level.LEVEL_3);
+    expect(card.lastReviewDate).toBe('2025-12-02');
+
+    expect(policy.isDue(card, { dayNumber: 3, sessionDate: '2025-12-03' })).toBe(true);
+    expect(policy.isDue(card, { dayNumber: 6, sessionDate: '2025-12-11' })).toBe(true);
+    expect(card.level).toBe(Level.LEVEL_3);
+    expect(card.lastReviewDate).toBe('2025-12-02');
+  });
 });
