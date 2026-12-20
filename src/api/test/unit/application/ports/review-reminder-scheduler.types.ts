@@ -21,6 +21,8 @@ expectTypeOf<CardId>().toMatchTypeOf<ScheduleArguments[0]>();
 // @ts-expect-error A raw string is not a validated reminder time.
 expectTypeOf<string>().toMatchTypeOf<ScheduleArguments[1]>();
 // @ts-expect-error A structurally similar object has not validated its time.
-expectTypeOf<{ readonly value: string }>().toMatchTypeOf<ScheduleArguments[1]>();
+expectTypeOf<{ readonly value: string }>().toMatchTypeOf<
+  ScheduleArguments[1]
+>();
 // @ts-expect-error An unset preference cannot be scheduled.
 expectTypeOf<null>().toMatchTypeOf<ScheduleArguments[1]>();
