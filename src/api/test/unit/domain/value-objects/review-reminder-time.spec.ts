@@ -17,6 +17,13 @@ describe('ReviewReminderTime', () => {
     },
   );
 
+  it('rejects a non-string value that converts to a valid time', () => {
+    const input = { toString: () => '08:30' };
+    // @ts-expect-error Simulate a caller bypassing TypeScript.
+    const construct = () => new ReviewReminderTime(input);
+    expect(construct).toThrow(InvalidReviewReminderTimeError);
+  });
+
   it('prevents reassignment of the validated time', () => {
     const time = new ReviewReminderTime('08:30');
     expect(Reflect.set(time, 'value', '24:00')).toBe(false);
