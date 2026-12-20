@@ -1,8 +1,8 @@
+import { DefaultUserProvider } from '../../../../src/adapters/secondary/default-user-provider.js';
 import { CreateCard } from '../../../../src/application/cards/create-card.js';
 import { ListCards } from '../../../../src/application/cards/list-cards.js';
 import { metricCatalog } from '../../../../src/domain/metrics/metric-catalog.js';
 import { OwnerId } from '../../../../src/domain/value-objects/owner-id.js';
-import { FixedUserProvider } from '../fakes/fixed-user-provider.js';
 import { InMemoryCardRepository } from '../../../../src/adapters/secondary/in-memory-card-repository.js';
 import { SequentialIdGenerator } from '../fakes/sequential-id-generator.js';
 
@@ -17,7 +17,7 @@ async function setup() {
     new CreateCard(
       cards,
       ids,
-      new FixedUserProvider(owner),
+      new DefaultUserProvider(owner),
       metricCatalog,
     ).execute({ module, metric: 'TEST_COVERAGE', threshold: 80, tags });
 
@@ -26,7 +26,7 @@ async function setup() {
   await createFor(ALICE, 'src/legacy.ts', []);
   await createFor(BOB, 'src/bob.ts', ['back', 'front']);
 
-  const listCards = new ListCards(cards, new FixedUserProvider(ALICE));
+  const listCards = new ListCards(cards, new DefaultUserProvider(ALICE));
   return (tags?: string[]) =>
     listCards
       .execute(tags === undefined ? undefined : { tags })

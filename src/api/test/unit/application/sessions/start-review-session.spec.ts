@@ -1,3 +1,4 @@
+import { DefaultUserProvider } from '../../../../src/adapters/secondary/default-user-provider.js';
 import { StartReviewSession } from '../../../../src/application/sessions/start-review-session.js';
 import { ReviewCard } from '../../../../src/domain/cards/review-card.js';
 import { metricCatalog } from '../../../../src/domain/metrics/metric-catalog.js';
@@ -13,7 +14,6 @@ import {
 } from '../../../../src/domain/value-objects/review-date.js';
 import { Threshold } from '../../../../src/domain/value-objects/threshold.js';
 import { FixedClock } from '../fakes/fixed-clock.js';
-import { FixedUserProvider } from '../fakes/fixed-user-provider.js';
 import { InMemoryCardRepository } from '../../../../src/adapters/secondary/in-memory-card-repository.js';
 import { InMemoryReviewSessionRepository } from '../../../../src/adapters/secondary/in-memory-review-session-repository.js';
 
@@ -43,7 +43,7 @@ async function setup(cards: ReviewCard[] = []) {
     cardRepository,
     sessions,
     new FixedClock(TODAY),
-    new FixedUserProvider(ALICE),
+    new DefaultUserProvider(ALICE),
     new CalendarDueCardsPolicy(),
   );
   const proposedIdsOn = async (date?: string) => {

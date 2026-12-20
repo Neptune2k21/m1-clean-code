@@ -1,3 +1,4 @@
+import { DefaultUserProvider } from '../../../../src/adapters/secondary/default-user-provider.js';
 import { InMemoryCardRepository } from '../../../../src/adapters/secondary/in-memory-card-repository.js';
 import { InMemoryReviewSessionRepository } from '../../../../src/adapters/secondary/in-memory-review-session-repository.js';
 import { CardNotFoundError } from '../../../../src/application/cards/card-not-found-error.js';
@@ -17,7 +18,6 @@ import { ModulePath } from '../../../../src/domain/value-objects/module-path.js'
 import { OwnerId } from '../../../../src/domain/value-objects/owner-id.js';
 import { Threshold } from '../../../../src/domain/value-objects/threshold.js';
 import { FixedClock } from '../fakes/fixed-clock.js';
-import { FixedUserProvider } from '../fakes/fixed-user-provider.js';
 
 const ALICE = new OwnerId('alice');
 const TODAY = '2026-01-10';
@@ -37,7 +37,7 @@ function complexityCard(id: string, level: Level, ownerId = ALICE) {
 async function setup(...initialCards: ReviewCard[]) {
   const cards = new InMemoryCardRepository(initialCards);
   const sessions = new InMemoryReviewSessionRepository();
-  const currentUser = new FixedUserProvider(ALICE);
+  const currentUser = new DefaultUserProvider(ALICE);
   const startSession = (date?: string) =>
     new StartReviewSession(
       cards,

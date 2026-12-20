@@ -23,6 +23,10 @@ import { StartReviewSession } from './application/sessions/start-review-session.
 import { metricCatalog } from './domain/metrics/metric-catalog.js';
 import { CalendarDueCardsPolicy } from './domain/policies/calendar-due-cards-policy.js';
 import type { DueCardsPolicy } from './domain/policies/due-cards-policy.js';
+import { OwnerId } from './domain/value-objects/owner-id.js';
+
+
+const DEFAULT_OWNER = new OwnerId('default-user');
 
 const CARD_REPOSITORY = Symbol('CardRepository');
 const REVIEW_SESSION_REPOSITORY = Symbol('ReviewSessionRepository');
@@ -39,7 +43,10 @@ const DUE_CARDS_POLICY = Symbol('DueCardsPolicy');
     ReviewSessionsController,
   ],
   providers: [
-    { provide: CURRENT_USER, useValue: new DefaultUserProvider() },
+    {
+      provide: CURRENT_USER,
+      useValue: new DefaultUserProvider(DEFAULT_OWNER),
+    },
     {
       provide: CARD_REPOSITORY,
       useFactory: (currentUser: CurrentUserProvider) =>

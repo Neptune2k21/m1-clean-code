@@ -1,3 +1,4 @@
+import { DefaultUserProvider } from '../../../../src/adapters/secondary/default-user-provider.js';
 import { CreateCard } from '../../../../src/application/cards/create-card.js';
 import {
   metricCatalog,
@@ -9,7 +10,6 @@ import { InvalidModulePathError } from '../../../../src/domain/value-objects/mod
 import { OwnerId } from '../../../../src/domain/value-objects/owner-id.js';
 import { InvalidTagError } from '../../../../src/domain/value-objects/tag.js';
 import { InvalidThresholdError } from '../../../../src/domain/value-objects/threshold.js';
-import { FixedUserProvider } from '../fakes/fixed-user-provider.js';
 import { InMemoryCardRepository } from '../../../../src/adapters/secondary/in-memory-card-repository.js';
 import { SequentialIdGenerator } from '../fakes/sequential-id-generator.js';
 
@@ -21,7 +21,7 @@ function setup() {
     cards,
     // pas de random dans les tests
     new SequentialIdGenerator(),
-    new FixedUserProvider(ALICE),
+    new DefaultUserProvider(ALICE),
     metricCatalog,
   );
   return { cards, createCard };
