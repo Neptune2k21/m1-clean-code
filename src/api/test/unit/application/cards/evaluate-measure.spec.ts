@@ -11,6 +11,7 @@ import { ModulePath } from '../../../../src/domain/value-objects/module-path.js'
 import { OwnerId } from '../../../../src/domain/value-objects/owner-id.js';
 import { ReviewDate } from '../../../../src/domain/value-objects/review-date.js';
 import { Threshold } from '../../../../src/domain/value-objects/threshold.js';
+import { FixedUserProvider } from '../fakes/fixed-user-provider.js';
 import { InMemoryCardRepository } from '../fakes/in-memory-card-repository.js';
 
 function reviewedCard(owner = 'alice') {
@@ -28,7 +29,10 @@ function reviewedCard(owner = 'alice') {
 function setup() {
   const cards = new InMemoryCardRepository();
   const save = vi.spyOn(cards, 'save');
-  const useCase = new EvaluateMeasure(cards);
+  const useCase = new EvaluateMeasure(
+    cards,
+    new FixedUserProvider(new OwnerId('alice')),
+  );
   return { cards, save, useCase };
 }
 
