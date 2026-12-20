@@ -1,3 +1,6 @@
+import { Level } from '../value-objects/level.js';
+import type { Measure } from '../value-objects/measure.js';
+import { evaluate } from '../metrics/evaluation.js';
 import type { ReviewCard } from '../cards/review-card.js';
 import type { DueCardsPolicy, ReviewContext } from '../policies/due-cards-policy.js';
 import type { ReviewResult } from './review-result.js';
@@ -10,7 +13,11 @@ interface StartSession {
   readonly previous?: ReviewSession;
 }
 
-import { Level } from '../value-objects/level.js';
+interface RecordReview {
+  readonly card: ReviewCard;
+  readonly measure: Measure;
+  readonly waived: boolean;
+}
 
 export class ReviewSession {
   readonly #reviews = new Map<string, ReviewResult | null>();
@@ -39,5 +46,17 @@ export class ReviewSession {
 
   get results(): readonly ReviewResult[] {
     return [...this.#reviews.values()].filter(result => result !== null);
+  }
+
+  recordReview({card, measure, waived}: RecordReview): ReviewResult {
+    const previousLevel = card.level;
+    const evaluation = Object.freeze(evaluate(card.metric, card.threshold, measure));
+    card.applyReview({evaluation, waived, sessionDate: this.date});
+
+    const result = Object.freeze({
+      cardId: card.id, evaluation, waived, previousLevel, newLevel: card.level,
+    });
+    this.#reviews.set(card.id, result);
+    return result;
   }
 }
