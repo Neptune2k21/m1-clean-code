@@ -3,7 +3,7 @@ import { ListCards } from '../../../../src/application/cards/list-cards.js';
 import { metricCatalog } from '../../../../src/domain/metrics/metric-catalog.js';
 import { OwnerId } from '../../../../src/domain/value-objects/owner-id.js';
 import { FixedUserProvider } from '../fakes/fixed-user-provider.js';
-import { InMemoryCardRepository } from '../fakes/in-memory-card-repository.js';
+import { InMemoryCardRepository } from '../../../../src/adapters/secondary/in-memory-card-repository.js';
 import { SequentialIdGenerator } from '../fakes/sequential-id-generator.js';
 
 const ALICE = new OwnerId('alice');
@@ -11,6 +11,7 @@ const BOB = new OwnerId('bob');
 
 async function setup() {
   const cards = new InMemoryCardRepository();
+  // pas de random dans nos tests
   const ids = new SequentialIdGenerator();
   const createFor = (owner: OwnerId, module: string, tags: string[]) =>
     new CreateCard(

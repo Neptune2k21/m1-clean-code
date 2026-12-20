@@ -14,8 +14,8 @@ import {
 import { Threshold } from '../../../../src/domain/value-objects/threshold.js';
 import { FixedClock } from '../fakes/fixed-clock.js';
 import { FixedUserProvider } from '../fakes/fixed-user-provider.js';
-import { InMemoryCardRepository } from '../fakes/in-memory-card-repository.js';
-import { InMemoryReviewSessionRepository } from '../fakes/in-memory-review-session-repository.js';
+import { InMemoryCardRepository } from '../../../../src/adapters/secondary/in-memory-card-repository.js';
+import { InMemoryReviewSessionRepository } from '../../../../src/adapters/secondary/in-memory-review-session-repository.js';
 
 const ALICE = new OwnerId('alice');
 const BOB = new OwnerId('bob');

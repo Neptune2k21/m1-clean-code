@@ -1,11 +1,17 @@
-import type { CardRepository } from '../../../../src/application/ports/card-repository.js';
-import { ReviewCard } from '../../../../src/domain/cards/review-card.js';
-import type { CardId } from '../../../../src/domain/value-objects/card-id.js';
-import type { OwnerId } from '../../../../src/domain/value-objects/owner-id.js';
+import type { CardRepository } from '../../application/ports/card-repository.js';
+import { ReviewCard } from '../../domain/cards/review-card.js';
+import type { CardId } from '../../domain/value-objects/card-id.js';
+import type { OwnerId } from '../../domain/value-objects/owner-id.js';
 
-
+/** juste on simule une db (postgres je dis????) */
 export class InMemoryCardRepository implements CardRepository {
   readonly #cards = new Map<string, ReviewCard>();
+
+  constructor(initialCards: readonly ReviewCard[] = []) {
+    for (const card of initialCards) {
+      this.store(card);
+    }
+  }
 
   findById(id: CardId): Promise<ReviewCard | null> {
     const card = this.#cards.get(id.value);
@@ -20,7 +26,11 @@ export class InMemoryCardRepository implements CardRepository {
   }
 
   save(card: ReviewCard): Promise<void> {
-    this.#cards.set(card.id.value, ReviewCard.restore(card));
+    this.store(card);
     return Promise.resolve();
+  }
+
+  private store(card: ReviewCard): void {
+    this.#cards.set(card.id.value, ReviewCard.restore(card));
   }
 }
