@@ -57,4 +57,15 @@ describe('EvaluateMeasure', () => {
       expect(save).not.toHaveBeenCalled();
     },
   );
+
+  it('reports an unknown card without saving', async () => {
+    const cards = new InMemoryCardRepository();
+    const save = vi.spyOn(cards, 'save');
+    const useCase = new EvaluateMeasure(cards);
+
+    await expect(
+      useCase.execute({ cardId: new CardId('missing'), measuredValue: 90 }),
+    ).rejects.toMatchObject({ name: 'CardNotFoundError' });
+    expect(save).not.toHaveBeenCalled();
+  });
 });
