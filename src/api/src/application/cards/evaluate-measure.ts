@@ -3,17 +3,11 @@ import type { CardId } from '../../domain/value-objects/card-id.js';
 import { Measure } from '../../domain/value-objects/measure.js';
 import type { CardRepository } from '../ports/card-repository.js';
 import type { CurrentUserProvider } from '../ports/current-user-provider.js';
+import { findOwnedCard } from './find-owned-card.js';
 
 export interface EvaluateMeasureQuery {
   readonly cardId: CardId;
   readonly measuredValue: number;
-}
-
-export class CardNotFoundError extends Error {
-  constructor() {
-    super('Card not found.');
-    this.name = 'CardNotFoundError';
-  }
 }
 
 export class EvaluateMeasure {
@@ -26,10 +20,11 @@ export class EvaluateMeasure {
     cardId,
     measuredValue,
   }: EvaluateMeasureQuery): Promise<Evaluation> {
-    const card = await this.cards.findById(cardId);
-    if (!card || !card.ownerId.equals(this.currentUser.currentOwnerId())) {
-      throw new CardNotFoundError();
-    }
+    const card = await findOwnedCard(
+      this.cards,
+      cardId,
+      this.currentUser.currentOwnerId(),
+    );
     return card.evaluate(new Measure(measuredValue));
   }
 }
