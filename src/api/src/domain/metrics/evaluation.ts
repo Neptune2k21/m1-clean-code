@@ -21,13 +21,13 @@ export function evaluate(
 ): Evaluation {
   const deviationRate = metric.deviationRate(measure, threshold);
 
-  return {
+  return Object.freeze({
     measuredValue: measure.value,
     threshold: threshold.value,
     comparison: metric.comparison.code,
     deviationRate,
     conformity: classify(deviationRate),
-  };
+  });
 }
 
 function classify(deviationRate: number): Conformity {

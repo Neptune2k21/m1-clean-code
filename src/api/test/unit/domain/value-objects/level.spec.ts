@@ -1,4 +1,8 @@
-import { InvalidLevelTransitionError, Level } from './level.js';
+import {
+  InvalidLevelTransitionError,
+  Level,
+  UnknownLevelError,
+} from '../../../../src/domain/value-objects/level.js';
 
 describe('Level', () => {
   it.each([
@@ -55,6 +59,25 @@ describe('Level', () => {
       expect(() => Level.STABILIZED[operation]()).toThrow(
         InvalidLevelTransitionError,
       );
+    },
+  );
+
+  it.each([
+    Level.LEVEL_1,
+    Level.LEVEL_2,
+    Level.LEVEL_3,
+    Level.LEVEL_4,
+    Level.LEVEL_5,
+    Level.LEVEL_6,
+    Level.STABILIZED,
+  ])('finds %o from its code', (level) => {
+    expect(Level.fromCode(level.code)).toBe(level);
+  });
+
+  it.each(['LEVEL_0', 'LEVEL_7', 'level_1', ''])(
+    'rejects the unknown code %j',
+    (code) => {
+      expect(() => Level.fromCode(code)).toThrow(UnknownLevelError);
     },
   );
 });

@@ -5,6 +5,13 @@ export class InvalidLevelTransitionError extends Error {
   }
 }
 
+export class UnknownLevelError extends Error {
+  constructor(code: string) {
+    super(`Unknown level: ${code}`);
+    this.name = 'UnknownLevelError';
+  }
+}
+
 type ActiveLevelCode = `LEVEL_${1 | 2 | 3 | 4 | 5 | 6}`;
 
 /**
@@ -26,6 +33,15 @@ export class Level {
     readonly delayInDays: number | null,
   ) {
     Object.freeze(this);
+  }
+
+  static fromCode(code: string): Level {
+    const level = levelsByCode.get(code);
+    if (level === undefined) {
+      throw new UnknownLevelError(code);
+    }
+
+    return level;
   }
 
   next(): Level {
@@ -57,3 +73,15 @@ const transitions: Record<ActiveLevelCode, { next: Level; stepBack: Level }> = {
   LEVEL_5: { next: Level.LEVEL_6, stepBack: Level.LEVEL_4 },
   LEVEL_6: { next: Level.STABILIZED, stepBack: Level.LEVEL_5 },
 };
+
+const levelsByCode = new Map<string, Level>(
+  [
+    Level.LEVEL_1,
+    Level.LEVEL_2,
+    Level.LEVEL_3,
+    Level.LEVEL_4,
+    Level.LEVEL_5,
+    Level.LEVEL_6,
+    Level.STABILIZED,
+  ].map((level) => [level.code, level]),
+);

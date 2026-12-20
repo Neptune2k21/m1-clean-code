@@ -1,17 +1,19 @@
-import { ReviewCard } from '../cards/review-card.js';
-import { AtLeast } from '../metrics/comparison.js';
-import { evaluate } from '../metrics/evaluation.js';
-import { Metric } from '../metrics/metric.js';
-import { Level } from '../value-objects/level.js';
-import { Measure } from '../value-objects/measure.js';
-import { ModulePath } from '../value-objects/module-path.js';
-import { Threshold } from '../value-objects/threshold.js';
-import { CalendarDueCardsPolicy } from './calendar-due-cards-policy.js';
+import { ReviewCard } from '../../../../src/domain/cards/review-card.js';
+import { AtLeast } from '../../../../src/domain/metrics/comparison.js';
+import { Metric } from '../../../../src/domain/metrics/metric.js';
+import { CardId } from '../../../../src/domain/value-objects/card-id.js';
+import { Level } from '../../../../src/domain/value-objects/level.js';
+import { Measure } from '../../../../src/domain/value-objects/measure.js';
+import { ModulePath } from '../../../../src/domain/value-objects/module-path.js';
+import { OwnerId } from '../../../../src/domain/value-objects/owner-id.js';
+import { ReviewDate } from '../../../../src/domain/value-objects/review-date.js';
+import { Threshold } from '../../../../src/domain/value-objects/threshold.js';
+import { CalendarDueCardsPolicy } from '../../../../src/domain/policies/calendar-due-cards-policy.js';
 
 function afterReviews(count: number) {
   const card = ReviewCard.create({
-    id: `card-${count}`,
-    ownerId: 'owner',
+    id: new CardId(`card-${count}`),
+    ownerId: new OwnerId('owner'),
     module: new ModulePath('src/order.ts'),
     metric: new Metric('TEST_COVERAGE', 'Coverage', '%', new AtLeast()),
     threshold: new Threshold(80),
@@ -24,11 +26,11 @@ function afterReviews(count: number) {
     '2025-12-16',
     '2025-12-21',
   ];
-  for (const sessionDate of reviewDates.slice(0, count)) {
-    card.applyReview({
-      evaluation: evaluate(card.metric, card.threshold, new Measure(90)),
-      sessionDate,
+  for (const reviewDate of reviewDates.slice(0, count)) {
+    card.review({
+      measure: new Measure(90),
       waived: false,
+      reviewDate: new ReviewDate(reviewDate),
     });
   }
   return card;
@@ -37,7 +39,9 @@ function afterReviews(count: number) {
 function context(dayNumber: number) {
   return {
     dayNumber,
-    sessionDate: `2026-01-${String(dayNumber).padStart(2, '0')}`,
+    sessionDate: new ReviewDate(
+      `2026-01-${String(dayNumber).padStart(2, '0')}`,
+    ),
   };
 }
 
@@ -85,13 +89,16 @@ describe('CalendarDueCardsPolicy', () => {
   it('uses the calendar day even when the last review was yesterday', () => {
     const card = afterReviews(2);
     expect(card.level).toBe(Level.LEVEL_3);
-    expect(card.lastReviewDate).toBe('2025-12-10');
+    expect(card.lastReviewDate?.value).toBe('2025-12-10');
 
     expect(
-      policy.isDue(card, { dayNumber: 3, sessionDate: '2025-12-11' }),
+      policy.isDue(card, {
+        dayNumber: 3,
+        sessionDate: new ReviewDate('2025-12-11'),
+      }),
     ).toBe(true);
 
     expect(card.level).toBe(Level.LEVEL_3);
-    expect(card.lastReviewDate).toBe('2025-12-10');
+    expect(card.lastReviewDate?.value).toBe('2025-12-10');
   });
 });

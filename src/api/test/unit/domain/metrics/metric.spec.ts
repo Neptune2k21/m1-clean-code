@@ -1,7 +1,7 @@
-import { Measure } from '../value-objects/measure.js';
-import { Threshold } from '../value-objects/threshold.js';
-import { AtLeast, AtMost } from './comparison.js';
-import { Metric } from './metric.js';
+import { Measure } from '../../../../src/domain/value-objects/measure.js';
+import { Threshold } from '../../../../src/domain/value-objects/threshold.js';
+import { AtLeast, AtMost } from '../../../../src/domain/metrics/comparison.js';
+import { Metric } from '../../../../src/domain/metrics/metric.js';
 
 describe('Metric', () => {
   const minimum = new Metric('SCORE', 'Score', '%', new AtLeast());

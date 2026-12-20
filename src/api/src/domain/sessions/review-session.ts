@@ -1,113 +1,165 @@
-import { Level } from '../value-objects/level.js';
-import type { Measure } from '../value-objects/measure.js';
-import { evaluate } from '../metrics/evaluation.js';
 import type { ReviewCard } from '../cards/review-card.js';
+import type { ReviewResult } from '../cards/review-result.js';
 import type {
   DueCardsPolicy,
   ReviewContext,
 } from '../policies/due-cards-policy.js';
-import type { ReviewResult } from './review-result.js';
+import type { CardId } from '../value-objects/card-id.js';
+import { Level } from '../value-objects/level.js';
+import type { OwnerId } from '../value-objects/owner-id.js';
+import type { ReviewDate } from '../value-objects/review-date.js';
 
 interface StartSession {
-  readonly ownerId: string;
+  readonly ownerId: OwnerId;
   readonly context: ReviewContext;
   readonly cards: readonly ReviewCard[];
   readonly policy: DueCardsPolicy;
+  /** The owner's latest session, used for the daily limit and carried-over cards. */
   readonly previous?: ReviewSession;
 }
 
-interface RecordReview {
-  readonly card: ReviewCard;
-  readonly measure: Measure;
-  readonly waived: boolean;
+/** A session as it was stored, used to rebuild it with its reviews. */
+export interface StoredReviewSession {
+  readonly ownerId: OwnerId;
+  readonly date: ReviewDate;
+  readonly proposedCardIds: readonly CardId[];
+  readonly results: readonly ReviewResult[];
 }
 
-export class CardNotProposedError extends Error {}
+export class SessionAlreadyStartedError extends Error {
+  constructor(date: ReviewDate) {
+    super(`A review session has already been started on ${date.value}`);
+    this.name = 'SessionAlreadyStartedError';
+  }
+}
 
-export class CardAlreadyReviewedError extends Error {}
+export class CardNotProposedError extends Error {
+  constructor(cardId: CardId) {
+    super(`Card ${cardId.value} was not proposed in this session`);
+    this.name = 'CardNotProposedError';
+  }
+}
 
-function selectCardIds({
+export class CardAlreadyReviewedError extends Error {
+  constructor(cardId: CardId) {
+    super(`Card ${cardId.value} has already been reviewed in this session`);
+    this.name = 'CardAlreadyReviewedError';
+  }
+}
+
+function previousSessionOfOwner({
   ownerId,
-  context,
-  cards,
-  policy,
   previous,
-}: StartSession): string[] {
-  const canCarryOver =
-    previous &&
-    previous.ownerId === ownerId &&
-    previous.date < context.sessionDate;
-  const pending = new Set(canCarryOver ? previous.pendingCardIds : []);
+}: StartSession): ReviewSession | null {
+  return previous?.ownerId.equals(ownerId) ? previous : null;
+}
+
+function ensureFirstSessionOfDay(input: StartSession): void {
+  const previous = previousSessionOfOwner(input);
+  if (previous?.date.equals(input.context.sessionDate)) {
+    throw new SessionAlreadyStartedError(previous.date);
+  }
+}
+
+function carriedOverCardIds(input: StartSession): Set<string> {
+  const previous = previousSessionOfOwner(input);
+  if (!previous?.date.isBefore(input.context.sessionDate)) {
+    return new Set();
+  }
+
+  return new Set(previous.pendingCardIds.map((id) => id.value));
+}
+
+function selectCardIds(input: StartSession): CardId[] {
+  const { ownerId, context, cards, policy } = input;
+  const carriedOver = carriedOverCardIds(input);
 
   return cards
     .filter(
-      (card) => card.ownerId === ownerId && card.level !== Level.STABILIZED,
+      (card) => card.ownerId.equals(ownerId) && card.level !== Level.STABILIZED,
     )
-    .filter((card) => pending.has(card.id) || policy.isDue(card, context))
+    .filter(
+      (card) => carriedOver.has(card.id.value) || policy.isDue(card, context),
+    )
     .map((card) => card.id);
 }
 
 /**
- * Aggregate root for one owner's review session. A pending card maps to null;
- * a completed review stores an immutable snapshot, never a live card.
+ * Aggregate root for one owner's daily review session. It tracks which cards
+ * were proposed and stores the result of each review, but never changes a card:
+ * the caller checks ensureCanReview, reviews the card, then records the result.
  */
 export class ReviewSession {
-  readonly #reviews = new Map<string, ReviewResult | null>();
+  readonly #proposed = new Map<string, CardId>();
+  readonly #results = new Map<string, ReviewResult>();
 
   private constructor(
-    readonly ownerId: string,
-    readonly date: string,
+    readonly ownerId: OwnerId,
+    readonly date: ReviewDate,
   ) {
     Object.freeze(this);
   }
 
   static start(input: StartSession): ReviewSession {
-    const session = new ReviewSession(input.ownerId, input.context.sessionDate);
-    for (const id of selectCardIds(input)) {
-      session.#reviews.set(id, null);
+    ensureFirstSessionOfDay(input);
+
+    return ReviewSession.restore({
+      ownerId: input.ownerId,
+      date: input.context.sessionDate,
+      proposedCardIds: selectCardIds(input),
+      results: [],
+    });
+  }
+
+  /** Rebuilds a stored session; each result must belong to a proposed card. */
+  static restore({
+    ownerId,
+    date,
+    proposedCardIds,
+    results,
+  }: StoredReviewSession): ReviewSession {
+    const session = new ReviewSession(ownerId, date);
+    for (const id of proposedCardIds) {
+      session.#proposed.set(id.value, id);
+    }
+    for (const result of results) {
+      session.record(result);
     }
     return session;
   }
 
-  get proposedCardIds(): readonly string[] {
-    return [...this.#reviews.keys()];
+  get proposedCardIds(): readonly CardId[] {
+    return [...this.#proposed.values()];
   }
 
-  get pendingCardIds(): readonly string[] {
-    return this.proposedCardIds.filter((id) => this.#reviews.get(id) === null);
+  get pendingCardIds(): readonly CardId[] {
+    return this.proposedCardIds.filter((id) => !this.#results.has(id.value));
   }
 
   get results(): readonly ReviewResult[] {
-    return [...this.#reviews.values()].filter((result) => result !== null);
+    return [...this.#results.values()];
   }
 
-  recordReview({ card, measure, waived }: RecordReview): ReviewResult {
-    if (card.ownerId !== this.ownerId || !this.#reviews.has(card.id)) {
-      throw new CardNotProposedError(
-        `Card ${card.id} was not proposed in this session`,
-      );
+  ensureCanReview(card: ReviewCard): void {
+    if (!card.ownerId.equals(this.ownerId)) {
+      throw new CardNotProposedError(card.id);
     }
 
-    if (this.#reviews.get(card.id) !== null) {
-      throw new CardAlreadyReviewedError(
-        `Card ${card.id} has already been reviewed in this session`,
-      );
+    this.ensurePending(card.id);
+  }
+
+  record(result: ReviewResult): void {
+    this.ensurePending(result.cardId);
+    this.#results.set(result.cardId.value, result);
+  }
+
+  private ensurePending(cardId: CardId): void {
+    if (!this.#proposed.has(cardId.value)) {
+      throw new CardNotProposedError(cardId);
     }
 
-    const previousLevel = card.level;
-    const evaluation = Object.freeze(
-      evaluate(card.metric, card.threshold, measure),
-    );
-    card.applyReview({ evaluation, waived, sessionDate: this.date });
-
-    const result = Object.freeze({
-      cardId: card.id,
-      evaluation,
-      waived,
-      previousLevel,
-      newLevel: card.level,
-    });
-    this.#reviews.set(card.id, result);
-    return result;
+    if (this.#results.has(cardId.value)) {
+      throw new CardAlreadyReviewedError(cardId);
+    }
   }
 }
