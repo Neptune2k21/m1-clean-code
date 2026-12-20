@@ -1,6 +1,11 @@
-export type MetricCode = 'TEST_COVERAGE' | 'CYCLOMATIC_COMPLEXITY' | 'FUNCTION_LENGTH' | 'PARAMETER_COUNT' | 'DUPLICATION_RATE';
+export type MetricCode =
+  | 'TEST_COVERAGE'
+  | 'CYCLOMATIC_COMPLEXITY'
+  | 'FUNCTION_LENGTH'
+  | 'PARAMETER_COUNT'
+  | 'DUPLICATION_RATE';
 export type Comparison = 'AT_LEAST' | 'AT_MOST';
-export type Level = `LEVEL_${1|2|3|4|5|6}` | 'STABILIZED';
+export type Level = `LEVEL_${1 | 2 | 3 | 4 | 5 | 6}` | 'STABILIZED';
 
 export interface Metric {
   code: MetricCode;

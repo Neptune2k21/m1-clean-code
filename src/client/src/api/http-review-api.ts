@@ -23,30 +23,51 @@ export class HttpReviewApi implements ReviewApi {
   }
 
   startReviewSession(date?: string) {
-    return this.request<Api.ReviewSession>('/review-sessions','POST',date === undefined ? undefined : { date });
+    return this.request<Api.ReviewSession>(
+      '/review-sessions',
+      'POST',
+      date === undefined ? undefined : { date },
+    );
   }
 
-  evaluateMeasure(cardId:string,data:Api.MeasureRequest){
-    return this.request<Api.Evaluation>(`/cards/${encodeURIComponent(cardId)}/evaluation`, 'POST',data);
+  evaluateMeasure(cardId: string, data: Api.MeasureRequest) {
+    return this.request<Api.Evaluation>(
+      `/cards/${encodeURIComponent(cardId)}/evaluation`,
+      'POST',
+      data,
+    );
   }
 
-  reviewCard(cardId:string,data:Api.ReviewRequest){
-    return this.request<Api.ReviewOutcome>(`/cards/${encodeURIComponent(cardId)}/review`, 'PATCH',data);
+  reviewCard(cardId: string, data: Api.ReviewRequest) {
+    return this.request<Api.ReviewOutcome>(
+      `/cards/${encodeURIComponent(cardId)}/review`,
+      'PATCH',
+      data,
+    );
   }
 
-  private async request<T>(path: string, method: 'GET'|'POST'|'PATCH' = 'GET', data?: object): Promise<T> {
+  private async request<T>(
+    path: string,
+    method: 'GET' | 'POST' | 'PATCH' = 'GET',
+    data?: object,
+  ): Promise<T> {
     const response = await fetch(this.baseUrl + path, {
       method,
       ...(data !== undefined && {
-        headers: {'Content-Type':'application/json'},
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(data),
       }),
     }).catch((error: unknown) => {
-      throw new ReviewApiError(null, 'API inaccessible', {cause:error});
+      throw new ReviewApiError(null, 'API inaccessible', { cause: error });
     });
     if (!response.ok) {
       const error = await response.json().catch(() => null);
-      throw new ReviewApiError(response.status, typeof error?.message === 'string' ? error.message : `HTTP ${response.status}`);
+      throw new ReviewApiError(
+        response.status,
+        typeof error?.message === 'string'
+          ? error.message
+          : `HTTP ${response.status}`,
+      );
     }
     return response.json();
   }
