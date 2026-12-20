@@ -27,10 +27,7 @@ export class EvaluateMeasure {
     measuredValue,
   }: EvaluateMeasureQuery): Promise<Evaluation> {
     const card = await this.cards.findById(cardId);
-    if (!card) {
-      throw new CardNotFoundError();
-    }
-    if (!card.ownerId.equals(this.currentUser.currentOwnerId())) {
+    if (!card || !card.ownerId.equals(this.currentUser.currentOwnerId())) {
       throw new CardNotFoundError();
     }
     return card.evaluate(new Measure(measuredValue));
