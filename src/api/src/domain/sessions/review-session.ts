@@ -30,10 +30,11 @@ export class ReviewSession {
     Object.freeze(this);
   }
 
-  static start({ownerId, context, cards, policy}: StartSession): ReviewSession {
+  static start({ownerId, context, cards, policy, previous}: StartSession): ReviewSession {
     const session = new ReviewSession(ownerId, context.sessionDate);
+    const pending = new Set(previous && previous.ownerId === ownerId && previous.date < context.sessionDate ? previous.pendingCardIds : []);
     for (const card of cards) {
-      if (card.ownerId === ownerId && card.level !== Level.STABILIZED && policy.isDue(card, context)) {
+      if (card.ownerId === ownerId && card.level !== Level.STABILIZED && (pending.has(card.id) || policy.isDue(card, context))) {
         session.#reviews.set(card.id, null);
       }
     }
