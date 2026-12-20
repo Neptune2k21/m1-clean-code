@@ -12,22 +12,16 @@ import type { ReviewSessionRepository } from '../ports/review-session-repository
 export interface RecordCardReviewCommand {
   readonly cardId: CardId;
   readonly measuredValue: number;
-  /** The card counts as conform whatever the measure (justified deviation). */
   readonly waived?: boolean;
 }
 
 export interface CardReviewOutcome {
   readonly card: ReviewCard;
-  /** The real comparison with the threshold, even when the review is waived. */
   readonly evaluation: Evaluation;
   readonly previousLevel: Level;
   readonly waived: boolean;
 }
 
-/**
- * Records the review of a card proposed in the current user's latest session:
- * the card moves to its new level and both the card and the session are saved.
- */
 export class RecordCardReview {
   constructor(
     private readonly cards: CardRepository,
