@@ -7,7 +7,7 @@ import { Level } from '../value-objects/level.js';
 import { Measure } from '../value-objects/measure.js';
 import { ModulePath } from '../value-objects/module-path.js';
 import { Threshold } from '../value-objects/threshold.js';
-import { CardNotProposedError, ReviewSession } from './review-session.js';
+import { CardNotProposedError, CardAlreadyReviewedError, ReviewSession } from './review-session.js';
 
 const policy = new CalendarDueCardsPolicy();
 
@@ -94,5 +94,20 @@ describe('ReviewSession.recordReview', () => {
     expect(card.lastReviewDate).toBeNull();
     expect(session.pendingCardIds).toEqual(['a']);
     expect(session.results).toEqual([]);
+  });
+
+  it.each([true, false])('rejects a second review by id (same instance: %s)', (same) => {
+    const card = makeCard('a');
+    const session = start(2, [card]);
+    const first = session.recordReview({card, measure: new Measure(10), waived: false});
+    const second = same ? card : makeCard('a');
+    const before = second.level;
+    const date = second.lastReviewDate;
+
+    expect(() => session.recordReview({card: second, measure: new Measure(13), waived: false})).toThrow(CardAlreadyReviewedError);
+    expect(second.level).toBe(before);
+    expect(second.lastReviewDate).toBe(date);
+    expect(session.results).toEqual([first]);
+    expect(session.pendingCardIds).toEqual([]);
   });
 });
