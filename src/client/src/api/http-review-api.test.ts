@@ -52,3 +52,16 @@ it('preserves the server validation message', async () => {
   request.mockResolvedValue(Response.json({message:'Invalid threshold'}, {status:400}));
   await expect(api.createCard({...draft, threshold:0})).rejects.toMatchObject({status:400, message:'Invalid threshold'});
 });
+
+it.each([undefined,'2026-01-15'])('opens a session with date %s', async date => {
+  const session = {date:'2026-01-15',cards:[]};
+  request.mockResolvedValue(Response.json(session,{status:201}));
+  expect(await api.startReviewSession(date)).toEqual(session);
+  expect(request).toHaveBeenCalledWith('https://example.test/api/review-sessions',
+    date ? {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({date})} : {method:'POST'});
+});
+
+it('reports a duplicate session',async()=>{
+  request.mockResolvedValue(Response.json({message:'Session exists'},{status:409}));
+  await expect(api.startReviewSession()).rejects.toMatchObject({status:409,message:'Session exists'});
+});
