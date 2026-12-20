@@ -19,6 +19,8 @@ interface RecordReview {
   readonly waived: boolean;
 }
 
+export class CardNotProposedError extends Error {}
+
 export class ReviewSession {
   readonly #reviews = new Map<string, ReviewResult | null>();
 
@@ -49,6 +51,10 @@ export class ReviewSession {
   }
 
   recordReview({card, measure, waived}: RecordReview): ReviewResult {
+    if (card.ownerId !== this.ownerId || !this.#reviews.has(card.id)) {
+      throw new CardNotProposedError(`Card ${card.id} was not proposed in this session`);
+    }
+
     const previousLevel = card.level;
     const evaluation = Object.freeze(evaluate(card.metric, card.threshold, measure));
     card.applyReview({evaluation, waived, sessionDate: this.date});
