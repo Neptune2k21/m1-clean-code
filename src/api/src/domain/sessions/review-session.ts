@@ -2,7 +2,10 @@ import { Level } from '../value-objects/level.js';
 import type { Measure } from '../value-objects/measure.js';
 import { evaluate } from '../metrics/evaluation.js';
 import type { ReviewCard } from '../cards/review-card.js';
-import type { DueCardsPolicy, ReviewContext } from '../policies/due-cards-policy.js';
+import type {
+  DueCardsPolicy,
+  ReviewContext,
+} from '../policies/due-cards-policy.js';
 import type { ReviewResult } from './review-result.js';
 
 interface StartSession {
@@ -23,14 +26,25 @@ export class CardNotProposedError extends Error {}
 
 export class CardAlreadyReviewedError extends Error {}
 
-function selectCardIds({ownerId, context, cards, policy, previous}: StartSession): string[] {
-  const canCarryOver = previous && previous.ownerId === ownerId && previous.date < context.sessionDate;
+function selectCardIds({
+  ownerId,
+  context,
+  cards,
+  policy,
+  previous,
+}: StartSession): string[] {
+  const canCarryOver =
+    previous &&
+    previous.ownerId === ownerId &&
+    previous.date < context.sessionDate;
   const pending = new Set(canCarryOver ? previous.pendingCardIds : []);
 
   return cards
-    .filter(card => card.ownerId === ownerId && card.level !== Level.STABILIZED)
-    .filter(card => pending.has(card.id) || policy.isDue(card, context))
-    .map(card => card.id);
+    .filter(
+      (card) => card.ownerId === ownerId && card.level !== Level.STABILIZED,
+    )
+    .filter((card) => pending.has(card.id) || policy.isDue(card, context))
+    .map((card) => card.id);
 }
 
 /**
@@ -40,7 +54,10 @@ function selectCardIds({ownerId, context, cards, policy, previous}: StartSession
 export class ReviewSession {
   readonly #reviews = new Map<string, ReviewResult | null>();
 
-  private constructor(readonly ownerId: string, readonly date: string) {
+  private constructor(
+    readonly ownerId: string,
+    readonly date: string,
+  ) {
     Object.freeze(this);
   }
 
@@ -57,28 +74,38 @@ export class ReviewSession {
   }
 
   get pendingCardIds(): readonly string[] {
-    return this.proposedCardIds.filter(id => this.#reviews.get(id) === null);
+    return this.proposedCardIds.filter((id) => this.#reviews.get(id) === null);
   }
 
   get results(): readonly ReviewResult[] {
-    return [...this.#reviews.values()].filter(result => result !== null);
+    return [...this.#reviews.values()].filter((result) => result !== null);
   }
 
-  recordReview({card, measure, waived}: RecordReview): ReviewResult {
+  recordReview({ card, measure, waived }: RecordReview): ReviewResult {
     if (card.ownerId !== this.ownerId || !this.#reviews.has(card.id)) {
-      throw new CardNotProposedError(`Card ${card.id} was not proposed in this session`);
+      throw new CardNotProposedError(
+        `Card ${card.id} was not proposed in this session`,
+      );
     }
 
     if (this.#reviews.get(card.id) !== null) {
-      throw new CardAlreadyReviewedError(`Card ${card.id} has already been reviewed in this session`);
+      throw new CardAlreadyReviewedError(
+        `Card ${card.id} has already been reviewed in this session`,
+      );
     }
 
     const previousLevel = card.level;
-    const evaluation = Object.freeze(evaluate(card.metric, card.threshold, measure));
-    card.applyReview({evaluation, waived, sessionDate: this.date});
+    const evaluation = Object.freeze(
+      evaluate(card.metric, card.threshold, measure),
+    );
+    card.applyReview({ evaluation, waived, sessionDate: this.date });
 
     const result = Object.freeze({
-      cardId: card.id, evaluation, waived, previousLevel, newLevel: card.level,
+      cardId: card.id,
+      evaluation,
+      waived,
+      previousLevel,
+      newLevel: card.level,
     });
     this.#reviews.set(card.id, result);
     return result;
