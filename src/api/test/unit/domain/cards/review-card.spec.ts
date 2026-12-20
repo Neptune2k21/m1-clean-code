@@ -68,6 +68,40 @@ describe('ReviewCard.create', () => {
   });
 });
 
+describe('ReviewCard tags', () => {
+  const tags = (...values: string[]) => values.map((value) => new Tag(value));
+
+  it('keeps each tag once, in the order first given', () => {
+    const card = ReviewCard.create({
+      ...properties,
+      tags: tags('back', 'domain', ' back ', 'Back'),
+    });
+
+    expect(card.tags).toEqual(tags('back', 'domain', 'Back'));
+  });
+
+  it.each([
+    [['domain'], true],
+    [['front', 'back'], true],
+    [['Back'], false],
+    [['front'], false],
+    [[], false],
+  ])('matches the filter %j: %s', (filter, expected) => {
+    const card = ReviewCard.create({
+      ...properties,
+      tags: tags('back', 'domain'),
+    });
+
+    expect(card.hasAnyTag(tags(...filter))).toBe(expected);
+  });
+
+  it('never matches a filter when it has no tags', () => {
+    const card = ReviewCard.create(properties);
+
+    expect(card.hasAnyTag(tags('back'))).toBe(false);
+  });
+});
+
 describe('ReviewCard.restore', () => {
   it('rebuilds a stored card with its review state', () => {
     const tags = [new Tag('Backend')];

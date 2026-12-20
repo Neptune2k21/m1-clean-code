@@ -35,6 +35,13 @@ export interface CardReview {
   readonly reviewDate: ReviewDate;
 }
 
+function withoutDuplicates(tags: readonly Tag[]): readonly Tag[] {
+  const unique = tags.filter(
+    (tag, index) => tags.findIndex((other) => other.equals(tag)) === index,
+  );
+  return Object.freeze(unique);
+}
+
 const transitions: Record<Conformity, (level: Level) => Level> = {
   CONFORM: (level) => level.next(),
   MINOR_DEVIATION: (level) => level.stepBack(),
@@ -84,7 +91,7 @@ export class ReviewCard {
       module,
       metric,
       threshold,
-      Object.freeze([...tags]),
+      withoutDuplicates(tags),
     );
     card.#level = level;
     card.#lastReviewDate = lastReviewDate;
@@ -97,6 +104,10 @@ export class ReviewCard {
 
   get lastReviewDate(): ReviewDate | null {
     return this.#lastReviewDate;
+  }
+
+  hasAnyTag(tags: readonly Tag[]): boolean {
+    return this.tags.some((own) => tags.some((tag) => tag.equals(own)));
   }
 
   /** Compares a measure with the threshold without changing the card. */

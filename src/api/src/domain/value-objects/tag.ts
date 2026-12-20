@@ -17,4 +17,8 @@ export class Tag {
     this.value = normalized;
     Object.freeze(this);
   }
+
+  equals(other: Tag): boolean {
+    return this.value === other.value;
+  }
 }
