@@ -60,6 +60,42 @@ describe('Cards routes', () => {
     });
 
     it.each([
+      ['a blank module', { module: '  ' }],
+      ['an unknown metric', { metric: 'FILE_LENGTH' }],
+      ['a zero threshold', { threshold: 0 }],
+      ['a blank tag', { tags: ['back', ' '] }],
+    ])('answers 400 with a message to a card with %s', async (_, invalid) => {
+      const response = await api()
+        .post('/cards')
+        .send({ ...validCard, ...invalid })
+        .expect(400);
+
+      expect(response.body).toEqual({ message: expect.any(String) });
+      expect(response.body.message).not.toBe('');
+    });
+
+    it('answers 400 with a single message to a malformed body', async () => {
+      const response = await api()
+        .post('/cards')
+        .send({ metric: 3 })
+        .expect(400);
+
+      expect(response.body).toEqual({ message: expect.any(String) });
+      expect(response.body.message).toContain('module');
+      expect(response.body.message).toContain('metric');
+    });
+
+    it('answers 400 with a message to invalid JSON', async () => {
+      const response = await api()
+        .post('/cards')
+        .set('Content-Type', 'application/json')
+        .send('{ "module": ')
+        .expect(400);
+
+      expect(response.body).toEqual({ message: expect.any(String) });
+    });
+
+    it.each([
       ['no module', { module: undefined }],
       ['a module that is not a string', { module: 42 }],
       ['no metric', { metric: undefined }],
