@@ -111,3 +111,41 @@ describe('ReviewSession.recordReview', () => {
     expect(session.pendingCardIds).toEqual([]);
   });
 });
+
+describe('Pending reviews', () => {
+  it('carries unreviewed cards across skipped sessions until reviewed', () => {
+    const card = makeCard('a', 1);
+    const second = start(2, [card]);
+    evaluate(card.metric, card.threshold, new Measure(10));
+    const third = start(3, [card], second);
+    expect(third.pendingCardIds).toEqual(['a']);
+    const fifth = start(5, [card], third);
+    expect(fifth.pendingCardIds).toEqual(['a']);
+
+    const result = fifth.recordReview({card, measure: new Measure(13), waived: true});
+    expect(start(7, [card], fifth).proposedCardIds).toEqual([]);
+    const sixth = start(6, [card], fifth);
+    sixth.recordReview({card, measure: new Measure(13), waived: false});
+    expect(result.newLevel).toBe(Level.LEVEL_3);
+    expect(card.level).toBe(Level.LEVEL_1);
+    expect(second.pendingCardIds).toEqual(['a']);
+  });
+
+  it('merges calendar and pending ids without restoring missing or stabilized cards', () => {
+    const card = makeCard('a', 1);
+    const previous = start(2, [card, makeCard('gone'), makeCard('done')]);
+    const current = start(4, [card, makeCard('done', 6), makeCard('daily')], previous);
+    expect(current.proposedCardIds).toEqual(['a','daily']);
+  });
+
+  it('ignores pending ids from another owner or a non-earlier session', () => {
+    const card = makeCard('a', 1);
+    const foreign = ReviewSession.start({
+      ownerId: 'bob', cards: [makeCard('a', 0, 'bob')], policy,
+      context: {dayNumber: 2, sessionDate:'2026-01-02'},
+    });
+    for (const previous of [foreign, start(4, [card]), start(3, [makeCard('a')])]) {
+      expect(start(3, [card], previous).proposedCardIds).toEqual([]);
+    }
+  });
+});
