@@ -1,5 +1,8 @@
 import { vi } from 'vitest';
-import { EvaluateMeasure } from '../../../../src/application/cards/evaluate-measure.js';
+import {
+  CardNotFoundError,
+  EvaluateMeasure,
+} from '../../../../src/application/cards/evaluate-measure.js';
 import { ReviewCard } from '../../../../src/domain/cards/review-card.js';
 import { metricCatalog } from '../../../../src/domain/metrics/metric-catalog.js';
 import { CardId } from '../../../../src/domain/value-objects/card-id.js';
@@ -22,6 +25,13 @@ function reviewedCard() {
   });
 }
 
+function setup() {
+  const cards = new InMemoryCardRepository();
+  const save = vi.spyOn(cards, 'save');
+  const useCase = new EvaluateMeasure(cards);
+  return { cards, save, useCase };
+}
+
 // Checked by TypeScript only.
 export function checkCardId(useCase: EvaluateMeasure, ownerId: OwnerId) {
   // @ts-expect-error An owner id cannot identify a card.
@@ -35,9 +45,7 @@ describe('EvaluateMeasure', () => {
   ])(
     'previews $measuredValue without changing or saving the card',
     async ({ measuredValue, deviationRate, conformity }) => {
-      const cards = new InMemoryCardRepository();
-      const save = vi.spyOn(cards, 'save');
-      const useCase = new EvaluateMeasure(cards);
+      const { cards, save, useCase } = setup();
       const card = reviewedCard();
       const { level, lastReviewDate } = card;
       const lookup = vi.spyOn(cards, 'findById').mockResolvedValue(card);
@@ -59,13 +67,11 @@ describe('EvaluateMeasure', () => {
   );
 
   it('reports an unknown card without saving', async () => {
-    const cards = new InMemoryCardRepository();
-    const save = vi.spyOn(cards, 'save');
-    const useCase = new EvaluateMeasure(cards);
+    const { save, useCase } = setup();
 
     await expect(
       useCase.execute({ cardId: new CardId('missing'), measuredValue: 90 }),
-    ).rejects.toMatchObject({ name: 'CardNotFoundError' });
+    ).rejects.toBeInstanceOf(CardNotFoundError);
     expect(save).not.toHaveBeenCalled();
   });
 });
