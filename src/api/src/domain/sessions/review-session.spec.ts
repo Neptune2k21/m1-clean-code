@@ -7,7 +7,7 @@ import { Level } from '../value-objects/level.js';
 import { Measure } from '../value-objects/measure.js';
 import { ModulePath } from '../value-objects/module-path.js';
 import { Threshold } from '../value-objects/threshold.js';
-import { ReviewSession } from './review-session.js';
+import { CardNotProposedError, ReviewSession } from './review-session.js';
 
 const policy = new CalendarDueCardsPolicy();
 
@@ -85,5 +85,14 @@ describe('ReviewSession.recordReview', () => {
     expect(session.proposedCardIds).toEqual(['a','b']);
     expect(Object.isFrozen(result)).toBe(true);
     expect(Object.isFrozen(result.evaluation)).toBe(true);
+  });
+
+  it.each([makeCard('missing'), makeCard('a', 0, 'bob')])('rejects an unproposed or foreign card %o without changes', (card) => {
+    const session = start(2, [makeCard('a')]);
+    expect(() => session.recordReview({card, measure: new Measure(10), waived: true})).toThrow(CardNotProposedError);
+    expect(card.level).toBe(Level.LEVEL_1);
+    expect(card.lastReviewDate).toBeNull();
+    expect(session.pendingCardIds).toEqual(['a']);
+    expect(session.results).toEqual([]);
   });
 });
