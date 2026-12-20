@@ -1,4 +1,6 @@
 import { AtMost } from '../metrics/comparison.js';
+import { evaluate } from '../metrics/evaluation.js';
+import { Measure } from '../value-objects/measure.js';
 import { Metric } from '../metrics/metric.js';
 import { Level } from '../value-objects/level.js';
 import { ModulePath } from '../value-objects/module-path.js';
@@ -40,5 +42,30 @@ describe('ReviewCard.create', () => {
     expect(Reflect.set(card, 'id', 'other')).toBe(false);
     expect(Reflect.set(card, 'level', Level.LEVEL_6)).toBe(false);
     expect(Reflect.set(card, 'lastReviewDate', '2026-01-15')).toBe(false);
+  });
+});
+
+function decision(card: ReviewCard, value: number, sessionDate = '2026-01-15') {
+  return {
+    sessionDate,
+    evaluation: evaluate(card.metric, card.threshold, new Measure(value)),
+    waived: false,
+  };
+}
+
+describe('ReviewCard.applyReview', () => {
+  it('advances on each conforming review and records the session date', () => {
+    const card = ReviewCard.create(properties);
+    const targets = [
+      Level.LEVEL_2, Level.LEVEL_3, Level.LEVEL_4,
+      Level.LEVEL_5, Level.LEVEL_6, Level.STABILIZED,
+    ];
+
+    targets.forEach((target, index) => {
+      const sessionDate = `2026-01-0${index + 1}`;
+      card.applyReview(decision(card, 10, sessionDate));
+      expect(card.level).toBe(target);
+      expect(card.lastReviewDate).toBe(sessionDate);
+    });
   });
 });
