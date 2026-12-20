@@ -47,6 +47,25 @@ describe('POST /review-sessions', () => {
     expect(response.body.date).toBe('2026-02-01');
   });
 
+  it('answers 409 with a message to a second session on the same date', async () => {
+    await api().post('/review-sessions').expect(201);
+
+    const response = await api().post('/review-sessions').expect(409);
+
+    expect(response.body).toEqual({
+      message: `A review session has already been started on ${TODAY}`,
+    });
+  });
+
+  it('answers 400 with a message to a date that does not exist', async () => {
+    const response = await api()
+      .post('/review-sessions')
+      .send({ date: '2026-02-30' })
+      .expect(400);
+
+    expect(response.body).toEqual({ message: expect.any(String) });
+  });
+
   it('answers 400 to a date that is not a string', async () => {
     await api().post('/review-sessions').send({ date: 20260201 }).expect(400);
   });

@@ -1,5 +1,6 @@
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import { ApiExceptionFilter } from '../../../../../src/adapters/primary/http/api-exception.filter.js';
 import { CardsController } from '../../../../../src/adapters/primary/http/cards.controller.js';
 import { MetricsController } from '../../../../../src/adapters/primary/http/metrics.controller.js';
 import { requestValidationPipe } from '../../../../../src/adapters/primary/http/request-validation-pipe.js';
@@ -49,6 +50,7 @@ export async function createHttpTestApp(): Promise<INestApplication> {
 
   const app = moduleRef.createNestApplication();
   app.useGlobalPipes(requestValidationPipe());
+  app.useGlobalFilters(new ApiExceptionFilter());
   await app.init();
   return app;
 }
