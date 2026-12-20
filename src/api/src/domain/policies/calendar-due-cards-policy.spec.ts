@@ -48,8 +48,23 @@ describe('CalendarDueCardsPolicy', () => {
   it.each([
     [1, [1]],
     [2, [1, 2]],
+    [3, [1, 3]],
+    [4, [1, 2]],
+    [5, [1, 4]],
+    [6, [1, 2, 3]],
+    [7, [1]],
+    [8, [1, 2, 5]],
+    [9, [1, 3]],
+    [10, [1, 2, 4]],
+    [11, [1]],
+    [12, [1, 2, 3]],
+    [13, [1, 6]],
+    [14, [1, 2]],
+    [15, [1, 3, 4]],
+    [16, [1, 2, 5]],
+    [17, [1]],
   ] as const)('schedules the expected levels on day %i', (day, expected) => {
-    const cards = [afterReviews(0), afterReviews(1)];
+    const cards = [0, 1, 2, 3, 4, 5].map(afterReviews);
     const due = cards.filter((card) => policy.isDue(card, context(day)));
 
     expect(due.map((card) => card.level.code)).toEqual(
