@@ -10,7 +10,7 @@ import { OwnerId } from '../../../../src/domain/value-objects/owner-id.js';
 import { InvalidTagError } from '../../../../src/domain/value-objects/tag.js';
 import { InvalidThresholdError } from '../../../../src/domain/value-objects/threshold.js';
 import { FixedUserProvider } from '../fakes/fixed-user-provider.js';
-import { InMemoryCardRepository } from '../fakes/in-memory-card-repository.js';
+import { InMemoryCardRepository } from '../../../../src/adapters/secondary/in-memory-card-repository.js';
 import { SequentialIdGenerator } from '../fakes/sequential-id-generator.js';
 
 const ALICE = new OwnerId('alice');
@@ -19,6 +19,7 @@ function setup() {
   const cards = new InMemoryCardRepository();
   const createCard = new CreateCard(
     cards,
+    // pas de random dans les tests
     new SequentialIdGenerator(),
     new FixedUserProvider(ALICE),
     metricCatalog,
