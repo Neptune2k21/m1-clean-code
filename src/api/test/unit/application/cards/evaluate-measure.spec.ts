@@ -13,10 +13,10 @@ import { ReviewDate } from '../../../../src/domain/value-objects/review-date.js'
 import { Threshold } from '../../../../src/domain/value-objects/threshold.js';
 import { InMemoryCardRepository } from '../fakes/in-memory-card-repository.js';
 
-function reviewedCard() {
+function reviewedCard(owner = 'alice') {
   return ReviewCard.restore({
     id: new CardId('coverage'),
-    ownerId: new OwnerId('alice'),
+    ownerId: new OwnerId(owner),
     module: new ModulePath('src/order.ts'),
     metric: metricCatalog.getByCode('TEST_COVERAGE'),
     threshold: new Threshold(80),
@@ -71,6 +71,18 @@ describe('EvaluateMeasure', () => {
 
     await expect(
       useCase.execute({ cardId: new CardId('missing'), measuredValue: 90 }),
+    ).rejects.toBeInstanceOf(CardNotFoundError);
+    expect(save).not.toHaveBeenCalled();
+  });
+
+  it("hides another owner's card without saving", async () => {
+    const { cards, save, useCase } = setup();
+    const card = reviewedCard('bob');
+    await cards.save(card);
+    save.mockClear();
+
+    await expect(
+      useCase.execute({ cardId: card.id, measuredValue: 90 }),
     ).rejects.toBeInstanceOf(CardNotFoundError);
     expect(save).not.toHaveBeenCalled();
   });
