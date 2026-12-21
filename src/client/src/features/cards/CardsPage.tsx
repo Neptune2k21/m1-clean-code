@@ -1,17 +1,13 @@
 import { useCallback, useState } from 'react';
 import type { ReviewApi } from '../../api/review-api';
-import type { Card, Metric } from '../../api/review-types';
+import type { Card } from '../../api/review-types';
+import { listMetrics, NO_METRICS } from '../shared/queries';
 import { useApiQuery } from '../shared/use-api-query';
 import { CardForm } from './CardForm';
 import { CardList } from './CardList';
 import { TagFilter } from './TagFilter';
 
-const NO_METRICS: Metric[] = [];
 const NO_CARDS: Card[] = [];
-
-function listMetrics(api: ReviewApi): Promise<Metric[]> {
-  return api.getMetrics();
-}
 
 export function CardsPage() {
   const [tags, setTags] = useState<readonly string[]>([]);

@@ -1,4 +1,4 @@
-import type { ReviewApi } from '../api/review-api';
+import { ReviewApiError, type ReviewApi } from '../api/review-api';
 import type * as Api from '../api/review-types';
 
 export const COVERAGE_METRIC: Api.Metric = {
@@ -28,12 +28,32 @@ export function aCard(overrides: Partial<Api.Card> = {}): Api.Card {
   };
 }
 
+export function anEvaluation(
+  overrides: Partial<Api.Evaluation> = {},
+): Api.Evaluation {
+  return {
+    measuredValue: 8,
+    threshold: 10,
+    comparison: 'AT_MOST',
+    deviationRate: 0,
+    conformity: 'CONFORM',
+    ...overrides,
+  };
+}
+
 /** In-memory ReviewApi for component tests: no network, controllable failures. */
 export class FakeReviewApi implements ReviewApi {
   metrics: Api.Metric[] = [COVERAGE_METRIC, COMPLEXITY_METRIC];
   cards: Api.Card[] = [];
   readonly createdCards: Api.CardUserData[] = [];
   readonly requestedTags: (readonly string[])[] = [];
+  today = '2026-12-21';
+  dueCards: Api.Card[] = [];
+  evaluation: Api.Evaluation = anEvaluation();
+  levelAfterReview: Api.Level = 'LEVEL_2';
+  readonly startedSessionDates: string[] = [];
+  readonly evaluationRequests: ({ cardId: string } & Api.MeasureRequest)[] = [];
+  readonly reviewRequests: ({ cardId: string } & Api.ReviewRequest)[] = [];
   #nextFailure: Error | null = null;
 
   failNextCallWith(error: Error): void {
@@ -62,16 +82,38 @@ export class FakeReviewApi implements ReviewApi {
     return card;
   }
 
-  startReviewSession(): Promise<Api.ReviewSession> {
-    return Promise.reject(new Error('Not used by these tests yet'));
+  async startReviewSession(date?: string): Promise<Api.ReviewSession> {
+    this.#throwPendingFailure();
+    const sessionDate = date ?? this.today;
+    if (this.startedSessionDates.includes(sessionDate)) {
+      throw new ReviewApiError(409, `Session déjà réalisée le ${sessionDate}`);
+    }
+    this.startedSessionDates.push(sessionDate);
+    return { date: sessionDate, cards: [...this.dueCards] };
   }
 
-  evaluateMeasure(): Promise<Api.Evaluation> {
-    return Promise.reject(new Error('Not used by these tests yet'));
+  async evaluateMeasure(
+    cardId: string,
+    request: Api.MeasureRequest,
+  ): Promise<Api.Evaluation> {
+    this.#throwPendingFailure();
+    this.evaluationRequests.push({ cardId, ...request });
+    return { ...this.evaluation, measuredValue: request.measuredValue };
   }
 
-  reviewCard(): Promise<Api.ReviewOutcome> {
-    return Promise.reject(new Error('Not used by these tests yet'));
+  async reviewCard(
+    cardId: string,
+    request: Api.ReviewRequest,
+  ): Promise<Api.ReviewOutcome> {
+    this.#throwPendingFailure();
+    this.reviewRequests.push({ cardId, ...request });
+    const card = this.dueCards.find((due) => due.id === cardId) ?? aCard();
+    return {
+      card: { ...card, level: this.levelAfterReview },
+      evaluation: { ...this.evaluation, measuredValue: request.measuredValue },
+      previousLevel: card.level,
+      waived: request.forceConformity ?? false,
+    };
   }
 
   #throwPendingFailure(): void {
